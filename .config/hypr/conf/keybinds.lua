@@ -43,6 +43,19 @@ local function noctalia(action)
     return hl.dsp.exec_cmd(NOCTALIA .. " " .. action)
 end
 
+--- Noctalia brightness step for the focused monitor. Noctalia's own
+--- "current monitor" can go stale (e.g. after an external was unplugged),
+--- so the output name is passed explicitly at key-press time.
+--- @param direction string "up" | "down"
+--- @return function
+local function noctalia_brightness(direction)
+    return function()
+        local mon = hl.get_active_monitor()
+        local target = mon and (" " .. mon.name) or ""
+        hl.dispatch(hl.dsp.exec_cmd(NOCTALIA .. " brightness-" .. direction .. target))
+    end
+end
+
 -------------------------------------------------------
 -- 1. Session
 -------------------------------------------------------
@@ -453,7 +466,7 @@ hl.bind("CTRL + ALT + W", noctalia("plugin:wallcards toggle"), { desc = "Toggle 
 hl.bind("SUPER + BackSpace", noctalia("panel-toggle kenn/keybind-cheatsheet:cheatsheet"),
     { desc = "Toggle keybind cheatsheet" })
 
-hl.bind("XF86MonBrightnessUp", noctalia("brightness-up"),
+hl.bind("XF86MonBrightnessUp", noctalia_brightness("up"),
     { locked = true, repeating = true, desc = "Raise screen brightness" })
-hl.bind("XF86MonBrightnessDown", noctalia("brightness-down"),
+hl.bind("XF86MonBrightnessDown", noctalia_brightness("down"),
     { locked = true, repeating = true, desc = "Lower screen brightness" })

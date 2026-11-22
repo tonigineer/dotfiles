@@ -20,6 +20,7 @@ local NOCTALIA = "noctalia msg"
 local RESIZE_STEP = 50
 local ZOOM_IN = 1.1
 local ZOOM_OUT = 0.9
+local BLANK_DELAY_MS = 1000
 
 -------------------------------------------------------
 -- Helpers
@@ -212,8 +213,8 @@ hl.bind("ALT + TAB", function()
     local monitors = hl.get_monitors()
     if not monitors or #monitors < 2 then return end
     hl.dispatch(hl.dsp.workspace.swap_monitors({
-        monitor1 = monitors[1].id,
-        monitor2 = monitors[2].id,
+        monitor1 = monitors[1].name,
+        monitor2 = monitors[2].name,
     }))
 end, { desc = "Swap workspaces between monitors" })
 
@@ -222,8 +223,8 @@ hl.bind("ALT + SHIFT + TAB", function()
     if not monitors or #monitors < 2 then return end
     for _, m in ipairs(monitors) do
         if not m.focused then
-            hl.dispatch(hl.dsp.workspace.move({ monitor = m.id }))
-            hl.dispatch(hl.dsp.focus({ monitor = m.id }))
+            hl.dispatch(hl.dsp.workspace.move({ monitor = m.name }))
+            hl.dispatch(hl.dsp.focus({ monitor = m.name }))
             break
         end
     end
@@ -240,6 +241,11 @@ hl.bind("SUPER + SHIFT + W", function() require("conf.wallpaper").open() end,
     { desc = "Launch wallpaper tool (skwd-wall-v2), wallpaper-only view" })
 hl.bind("SUPER + D", function() require("conf.wallpaper").toggle_desktop() end,
     { desc = "Toggle bare desktop (hide / bring back all windows)" })
+-- Super+Shift+; is Super+: on a US layout: tonish's command line, as : in vim.
+-- By its full path: Hyprland's PATH has no ~/.local/bin.
+hl.bind("SUPER + SHIFT + semicolon",
+    hl.dsp.exec_cmd((os.getenv("HOME") or "") .. "/.local/bin/tonish msg vim"),
+    { desc = "tonish command line (theme light, scheme Nord, about, ...)" })
 
 -------------------------------------------------------
 -- 6. Media Streaming
@@ -269,19 +275,19 @@ local function shell(cmd)
     return out
 end
 
+-- Firefox keeps playing while yt-dlp resolves the URL (~2-3 s); the mpv script reads
+-- the position and stops Firefox only once the stream is open (see its header).
 local function youtube_to_mpv()
     local url = shell("playerctl -p firefox metadata xesam:url")
-    local start = shell("playerctl -p firefox position")
-    local output = shell("playerctl -p firefox stop")
 
-    if output:find("No players found") then
+    if not url:find("^https?://") then
         notify.error("No YouTube video is currently playing.")
         return
     end
 
     notify.success("Casting YouTube to MPV")
     spawn_and_pin(
-        'mpv --start="' .. start .. '" "' .. url .. '"',
+        'mpv --script=~~/firefox-handover.lua "' .. url .. '"',
         { class = "mpv" }
     )
 end
@@ -423,6 +429,13 @@ local function hyprland_logging()
     spawn_and_pin(cmd, { class = "kitty" })
 end
 
+-- Delayed so releasing the chord cannot wake the screens. Wake: misc.*_enables_dpms.
+local function blank_screens()
+    hl.timer(function()
+        hl.dispatch(hl.dsp.dpms("off"))
+    end, { timeout = BLANK_DELAY_MS, type = "oneshot" })
+end
+
 hl.bind("SUPER + F1", function() vanity.toggle_gamemode() end, { desc = "Toggle gamemode (no animations)" })
 hl.bind("SUPER + F2", function() hyprland_logging() end, { desc = "Tail Hyprland Lua log" })
 hl.bind("SUPER + F3", function() dvdbounce.toggle() end, { desc = "Toggle DVD bounce" })
@@ -430,6 +443,7 @@ hl.bind("SUPER + F4", function() themes.toggle_cursor() end, { desc = "Toggle cu
 hl.bind("SUPER + F5", function() workspaces.toggle_chinese_names() end, { desc = "Toggle Chinese workspace names" })
 hl.bind("SUPER + F6", function() vanity.toggle_profile() end, { desc = "Toggle elegant profile (glass look)" })
 hl.bind("SUPER + F8", function() toggle_secondary_monitors() end, { desc = "Toggle secondary monitors" })
+hl.bind("SUPER + SHIFT + F8", function() blank_screens() end, { desc = "Blank all screens until input" })
 
 -------------------------------------------------------
 -- 9. Hardware keys

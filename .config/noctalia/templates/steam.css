@@ -1,0 +1,22 @@
+/* ~/Dotfiles/.config/noctalia/templates/steam.css
+ * Noctalia user template: Material-Theme's "Matugen" colour file for Steam (Millennium).
+ * https://github.com/kuska1/Material-Theme
+ *
+ * Noctalia's community "steam" template plus a swap of the two background roles.
+ * Material-Theme paints the window shell (top bar, side panels, home) in `surface`
+ * and game pages in `surface-container`/`surface-variant`; swapped, the lighter tone
+ * becomes the base of the whole app and game pages sit a step darker.
+ */
+:root {
+    --theme-color: "Matugen";
+    --hue-rotate: 220deg;
+    <* for name, value in colors *>
+    --md-sys-color-{{name | replace: "_", "-" }}: {{value.default.rgb}};
+    <* endfor *>
+
+    /* Swapped backgrounds; later declarations win */
+    --md-sys-color-background: {{colors.surface_container.default.rgb}};
+    --md-sys-color-surface: {{colors.surface_container.default.rgb}};
+    --md-sys-color-surface-container: {{colors.surface.default.rgb}};
+    --md-sys-color-surface-variant: {{colors.surface.default.rgb}};
+}

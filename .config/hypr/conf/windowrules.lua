@@ -11,8 +11,13 @@ local notify = require("conf.notify")
 -- Event Handlers
 -------------------------------------------------------
 
+-- Steam opens every menu and dropdown as an XWayland window of its own, with an
+-- empty title (see the "Steam Menus" rule).
+local STEAM_MENU_TITLE = "^$"
+
 hl.on("window.open", function(win)
     if not win.xwayland then return end
+    if win.class:lower() == "steam" and win.title == "" then return end
     notify.warning("XWayland: " .. (win.class ~= "" and win.class or win.title), { duration = 5000 })
 end)
 
@@ -85,13 +90,27 @@ hl.window_rule({
     size = "monitor_w*0.40 monitor_h*0.40",
 })
 
+-- Nameless floating XWayland surfaces are drag-and-drop helpers; focusing them breaks drags.
+hl.window_rule({
+    name = "XWayland drag helpers",
+    match = {
+        class = "^$",
+        title = "^$",
+        xwayland = true,
+        float = true,
+        fullscreen = false,
+        pin = false,
+    },
+    no_focus = true,
+})
+
 -------------------------------------------------------
 -- Workspace Assignments
 -------------------------------------------------------
 
 local workspace_rules = {
     { class = "^(?i)dev.zed.Zed$", workspace = "2" },
-    { class = "^(?i)steam$", workspace = "4" },
+    { class = "^(?i)steam$", title = "negative:" .. STEAM_MENU_TITLE, workspace = "4" },
     { class = "^(?i)steam_app_\\d+$", workspace = "4" },
     { class = "^(?i)dota2$", workspace = "4" },
     -- Factorio's bundled SDL3 sets this app ID
@@ -103,7 +122,7 @@ local workspace_rules = {
 
 for _, rule in ipairs(workspace_rules) do
     hl.window_rule({
-        match = { class = rule.class },
+        match = { class = rule.class, title = rule.title },
         -- Suppress activation, or focus_on_activate pulls the special workspace
         -- into view whenever e.g. Spotify relaunches.
         workspace = rule.silent and (rule.workspace .. " silent") or rule.workspace,
@@ -156,9 +175,11 @@ hl.on("window.open", function(win)
     }))
 end)
 
+-- Dialogs and the like; menus have their own rule below. The empty alternative
+-- keeps the menus out: centring them raced Steam placing them under their tab.
 hl.window_rule({
     name = "Steam Other Windows",
-    match = { class = "^(?i)steam$", title = "negative:^(?i)(Steam|Friends List)$" },
+    match = { class = "^(?i)steam$", title = "negative:^(?i)(Steam|Friends List|)$" },
     workspace = "4",
     float = true,
     border_size = 0,
@@ -166,10 +187,19 @@ hl.window_rule({
     rounding = 5,
 })
 
+-- Menus and dropdowns: Steam places them and draws their border itself (Millennium
+-- quick.css), around a transparent window. Window animations would fade or slide
+-- every menu; shadow and blur would show in the corners. The rounding matches the
+-- menus' --corner-radius-large in quick.css, so the compositor cuts off the stray
+-- pixels Chromium leaves just outside the curve.
 hl.window_rule({
-    name = "Ubisoft Connect",
-    match = { class = "^(?i)Ubisoft Connect$" },
-    float = true,
+    name = "Steam Menus",
+    match = { class = "^(?i)steam$", title = STEAM_MENU_TITLE },
+    no_anim = true,
+    no_shadow = true,
+    no_blur = true,
+    border_size = 0,
+    rounding = 8,
 })
 
 -- Battle.net UI is drawn at 2x (bottle DPI 192) and gets cut off in a half tile.
@@ -299,6 +329,14 @@ hl.window_rule({
 hl.layer_rule({
     name = "skwd-wall",
     match = { namespace = "^skwd-(wall|paper|wall-vk)$" },
+    no_anim = true,
+})
+
+-- tonish animates its own panels (the settings grow out of the bar and fold
+-- back into it), and the global `layers` animation would play on top of that.
+hl.layer_rule({
+    name = "tonish",
+    match = { namespace = "^tonish-.+$" },
     no_anim = true,
 })
 

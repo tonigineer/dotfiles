@@ -75,20 +75,20 @@ local function shown_id(name)
     return ws and ws.id
 end
 
---- set_workspace needs a `{ workspace = ... }` table and ignores anything else
---- silently; if it still did not switch, focus over and restore focus/cursor.
+--- If set_workspace did not switch, focus over and restore focus/cursor.
+--- Monitors are passed by name: dispatchers no longer resolve numeric ids.
 --- @param m HL.Monitor
 --- @param selector string|integer
 local function switch(m, selector)
     local before = shown_id(m.name)
-    m:set_workspace({ workspace = selector })
+    m:set_workspace(selector)
     if shown_id(m.name) ~= before then return end
 
     local active = hl.get_active_monitor()
     local cursor = hl.get_cursor_pos()
-    hl.dispatch(hl.dsp.focus({ monitor = m.id }))
+    hl.dispatch(hl.dsp.focus({ monitor = m.name }))
     hl.dispatch(hl.dsp.focus({ workspace = selector }))
-    if active then hl.dispatch(hl.dsp.focus({ monitor = active.id })) end
+    if active then hl.dispatch(hl.dsp.focus({ monitor = active.name })) end
     if cursor then hl.dispatch(hl.dsp.cursor.move({ x = cursor.x, y = cursor.y })) end
 end
 

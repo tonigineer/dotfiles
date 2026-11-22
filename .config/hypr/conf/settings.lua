@@ -33,6 +33,7 @@ hl.config({
 	},
     render = {
         cm_enabled = true,                      -- color management pipeline (requires restart)
+        cm_auto_hdr = 0,                        -- no HDR switch on fullscreen | 1: hdr | 2: hdredid
         send_content_type = false,              -- monitor profile autoswitch (may flash black)
     },
     misc = {

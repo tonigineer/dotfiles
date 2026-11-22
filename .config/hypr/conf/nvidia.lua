@@ -12,6 +12,10 @@ local notify = require("conf.notify")
 
 local HOME = os.getenv("HOME") or ""
 
+-- The driver does not create this directory itself; if it is missing the
+-- disk cache is silently off and every GL app recompiles its shaders on launch.
+local SHADER_CACHE_DIR = HOME .. "/.cache/nv"
+
 local nvidia_env = {
     -- Force GBM as the buffer API backend (required for Nvidia ≥495 on Wayland)
     { "GBM_BACKEND",                "nvidia-drm"                  },
@@ -38,7 +42,7 @@ local nvidia_env = {
     -- Bypass the 256 MB cache size limit — prevents eviction of compiled shaders (useful for Wine/DXVK)
     { "__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1"                  },
     -- Store shader cache in a dedicated directory instead of the default ~/.nv/GLCache
-    { "__GL_SHADER_DISK_CACHE_PATH",         HOME .. "/.cache/nv" },
+    { "__GL_SHADER_DISK_CACHE_PATH",         SHADER_CACHE_DIR     },
 }
 
 local hyprland_env = {
@@ -70,6 +74,13 @@ local function has_nvidia_gpu()
     return result == "y"
 end
 
+--- Create a directory (and parents) if it does not exist. Synchronous, so it
+--- exists before any app inherits an env var pointing at it.
+--- @param path string
+local function ensure_dir(path)
+    os.execute("mkdir -p '" .. path:gsub("'", "'\\''") .. "'")
+end
+
 --- Apply a list of environment variables.
 --- @param vars table[] { { key, value }, ... }
 local function apply_env(vars)
@@ -86,6 +97,7 @@ apply_env(wayland_env)
 apply_env(hyprland_env)
 
 if has_nvidia_gpu() then
+    ensure_dir(SHADER_CACHE_DIR)
     apply_env(nvidia_env)
     notify.info("Nvidia GPU detected — driver environment loaded")
 else

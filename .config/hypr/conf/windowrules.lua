@@ -48,10 +48,14 @@ hl.on("window.pin", function(win)
     end
 end)
 
--- Covers ruled-window focus changes hide_special_on_workspace_change misses.
+-- Close the open special workspace on a workspace switch, including the focus
+-- changes window rules cause. Toggles the one that is open, by its own name:
+-- toggling a different special (e.g. "scratchpad" while "communication" is
+-- shown) would switch to that one instead of closing.
 hl.on("workspace.active", function()
-    if hl.get_active_special_workspace() then
-        hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad"))
+    local special = hl.get_active_special_workspace()
+    if special then
+        hl.dispatch(hl.dsp.workspace.toggle_special((special.name:gsub("^special:", ""))))
     end
 end)
 
@@ -133,6 +137,14 @@ end
 -------------------------------------------------------
 -- Gaming
 -------------------------------------------------------
+
+-- Game content: with cursor.no_break_fs_vrr at its default (2), the mouse
+-- cursor does not interrupt VRR in fullscreen windows tagged like this.
+hl.window_rule({
+    name = "Game content",
+    match = { class = "^(?i)(steam_app_\\d+|dota2|(com\\.factorio\\.)?factorio)$" },
+    content = "game",
+})
 
 hl.window_rule({
     name = "Bottles",

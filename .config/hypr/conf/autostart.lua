@@ -48,11 +48,11 @@ local cmds = {
     { label = "Keyring",        cmd = "gnome-keyring-daemon --restart --components=secrets" },
     -- shell-switch restores whichever shell was picked last.
     { label = "Shell",          cmd = exists(SHELL_SWITCH) and SHELL_SWITCH .. " restore" or "noctalia" },
-    { label = "DBus Env",       cmd = "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP" },
+    -- No dbus-update-activation-environment here: Hyprland imports
+    -- WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP & co. itself and starts hyprland-session.target.
     -- The Leviathan sometimes fails to enumerate at login, hence the retry.
     -- Targeted by name: `-l` indices shift between scans.
     { label = "OpenRGB",        cmd = retry('openrgb -d "Razer Leviathan V2 X" -c 000000', 10, 1), when = has_leviathan },
-    { label = "Kraken LCD",     cmd = KRAKEN_LCD .. " pixel", when = has_kraken },
     -- WORKAROUND: workspace 6 appears at login otherwise. TODO: fix it.
     { label = "Workspace",      cmd = 'hyprctl dispatch "hl.dsp.focus({ workspace = 5 })"' },
 }

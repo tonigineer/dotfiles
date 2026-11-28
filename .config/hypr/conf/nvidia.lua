@@ -25,10 +25,8 @@ local nvidia_env = {
     { "__GLX_VENDOR_LIBRARY_NAME",  "nvidia"                      },
     -- Use direct backend for nvidia-vaapi-driver (avoids Firefox/Electron decode issues)
     { "NVD_BACKEND",                "direct"                      },
-    -- Disable G-Sync VRR at the driver level (managed by Hyprland's misc.vrr instead)
-    { "__GL_GSYNC_ALLOWED",         "0"                           },
-    -- Disable Adaptive Sync at the driver level (avoids glitches in some games)
-    { "__GL_VRR_ALLOWED",           "0"                           },
+    -- No __GL_VRR_ALLOWED / __GL_GSYNC_ALLOWED here: set to 0 they disable VRR
+    -- flipping in every app, and misc.vrr in settings.lua decides instead.
 
     -- Vulkan -------------------------------------------------
     -- Force vkd3d-proton (D3D12→Vulkan) to pick the Nvidia GPU on multi-GPU systems
@@ -45,9 +43,19 @@ local nvidia_env = {
     { "__GL_SHADER_DISK_CACHE_PATH",         SHADER_CACHE_DIR     },
 }
 
+--- Hyprland options the Nvidia driver needs. This module loads before
+--- settings.lua, so settings.lua must not set these keys again.
+local nvidia_config = {
+    render = {
+        -- Off: games hand over XBGR8888 buffers, the desktop is XRGB8888, so
+        -- every switch in or out of direct scanout is a full modeset and the
+        -- screen goes black for a while (leaving a fullscreen game, or just
+        -- moving focus to the other monitor).
+        direct_scanout = 0,
+    },
+}
+
 local hyprland_env = {
-    -- Disable Hyprland's realtime (SCHED_RR) thread priority — let ananicy-cpp handle scheduling
-    { "HYPRLAND_NO_RT",         "1" },
     -- Disable explicit sync on multi-GPU buffers (Aquamarine workaround for some Nvidia setups)
     { "AQ_MGPU_NO_EXPLICIT",    "1" },
 }
@@ -99,6 +107,7 @@ apply_env(hyprland_env)
 if has_nvidia_gpu() then
     ensure_dir(SHADER_CACHE_DIR)
     apply_env(nvidia_env)
+    hl.config(nvidia_config)
     notify.info("Nvidia GPU detected — driver environment loaded")
 else
     notify.warning("No Nvidia GPU found — skipping driver environment")

@@ -19,7 +19,8 @@ hl.config({
     },
     cursor = {
         hide_on_key_press = false,
-        no_hardware_cursors = true,
+        -- no_hardware_cursors left at its default (auto, since 0.56): hardware
+        -- cursors where they work, with use_cpu_buffer switched on for NVIDIA.
         inactive_timeout = 10,
         enable_hyprcursor = true,
     },
@@ -35,8 +36,15 @@ hl.config({
         cm_enabled = true,                      -- color management pipeline (requires restart)
         cm_auto_hdr = 0,                        -- no HDR switch on fullscreen | 1: hdr | 2: hdredid
         send_content_type = false,              -- monitor profile autoswitch (may flash black)
+        -- direct_scanout: set in nvidia.lua (off with the Nvidia driver)
     },
     misc = {
+        -- VRR always on; each monitor inherits this unless its own rule sets
+        -- vrr. Not 2/3 (fullscreen only): on NVIDIA every switch between VRR
+        -- and fixed refresh blanks the screen for a moment, e.g. leaving a
+        -- fullscreen game for another workspace. Needs the monitor to report
+        -- vrrCapable (Adaptive-Sync on in its menu, ELMB off).
+        vrr = 1,
         disable_autoreload = false,
         disable_xdg_env_checks = true,
         disable_watchdog_warning = true,

@@ -61,7 +61,7 @@ end
 -- 1. Session
 -------------------------------------------------------
 
-hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { desc = "Reload Hyprland config" })
+hl.bind("SUPER + SHIFT + R", hl.dsp.reload_config(), { desc = "Reload Hyprland config" })
 hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("pkill noctalia; sleep 0.1; noctalia"), { desc = "Restart Noctalia shell" })
 hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd(HOME .. "/.local/share/quickshell-lockscreen/lock.sh"),
     { desc = "Lock screen" })

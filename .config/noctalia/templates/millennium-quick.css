@@ -43,6 +43,26 @@ html ._2sYIghGVXJr6tsQVvcryy8._1dcGFHhye9BeEOg7CkFNQG {
     background: color-mix(in srgb, var(--md-sys-color-surface-container-high), var(--md-sys-color-primary) var(--layer-action-hover));
 }
 
+/* The game page's Play button turns into Cancel while a game launches and Stop while
+ * it runs; Material-Theme paints every state in primary. These two get the palette's
+ * error role, so ending a game doesn't look like starting one. Steam puts no class on
+ * either state (`Green` marks Play/Launch/Stream/Connect only), but both, and only
+ * they, draw the X icon: SVGIcon_X_Line, or a path starting "M32.12 7.41" with
+ * Steam's newer icon set. The streaming dropdown beside the button follows, so the
+ * split button stays one colour. Module key: `PlayButtonContainer` (exported with
+ * `PlayButton`, `ButtonChild`, `ButtonText` and `Green`).
+ */
+._1FnJ6dPuknQFQ2RTpKTI16:has(> ._3ydigb6zZAjJ0JCDgHwSYA :is(svg.SVGIcon_X_Line, path[d^="M32.12 7.41"])) > ._2AzIX5kl9k6JnxLfR5H4kX {
+    background: var(--md-sys-color-error) !important;
+    color: var(--md-sys-color-on-error) !important;
+}
+._1FnJ6dPuknQFQ2RTpKTI16:has(> ._3ydigb6zZAjJ0JCDgHwSYA :is(svg.SVGIcon_X_Line, path[d^="M32.12 7.41"])) > ._2AzIX5kl9k6JnxLfR5H4kX:hover {
+    background: color-mix(in srgb, var(--md-sys-color-error), var(--md-sys-color-on-error) var(--layer-action-hover)) !important;
+}
+._1FnJ6dPuknQFQ2RTpKTI16:has(> ._3ydigb6zZAjJ0JCDgHwSYA :is(svg.SVGIcon_X_Line, path[d^="M32.12 7.41"])) > ._2AzIX5kl9k6JnxLfR5H4kX * {
+    color: var(--md-sys-color-on-error) !important;
+}
+
 /* ── Type ─────────────────────────────────────────────────────────────────── */
 
 /* Noctalia's font. Material-Theme's Font option is set to Default (see the ~/System

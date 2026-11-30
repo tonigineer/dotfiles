@@ -18,10 +18,13 @@ end
 local HOME         = os.getenv("HOME") or ""
 local SHELL_SWITCH = HOME .. "/.local/bin/shell-switch"
 local KRAKEN_LCD   = HOME .. "/.local/bin/kraken-lcd"
+-- Per host by itself (no curves for a host exits 0), so only the file is checked.
+local KRAKEN_COOLING = HOME .. "/.local/bin/kraken-cooling"
 
 -- Host-specific hardware, see conf/hosts/<hostname>.lua.
 local profile       = require("conf.host").profile()
 local has_kraken    = profile.kraken_lcd == true and exists(KRAKEN_LCD)
+local has_cooling   = exists(KRAKEN_COOLING)
 local has_leviathan = profile.razer_leviathan == true
 
 -------------------------------------------------------
@@ -81,14 +84,24 @@ hl.on("hyprland.start", function()
 end)
 
 -------------------------------------------------------
--- Kraken LCD
--- Fires on every config load; kraken-lcd no-ops when the mode is unchanged.
+-- Kraken cooling profile and LCD follow gamemode
+-- Fires on every config load; kraken-lcd no-ops when the mode is unchanged,
+-- and a curve write is cheap enough to repeat. Curves first: a GIF push holds
+-- the cooler for ~5 s, and the cooling must not wait behind it.
 -------------------------------------------------------
 
-if has_kraken then
+if has_cooling or has_kraken then
     require("conf.vanity").on_gamemode_change(function(is_on)
-        hl.exec_cmd(string.format(
-            "%s %s", KRAKEN_LCD, is_on and "doom" or "pixel"
-        ))
+        local steps = {}
+        if has_cooling then
+            -- Notify: a game running on the everyday curve is what lit the red CPU LED.
+            table.insert(steps, string.format("{ %s %s || %s; }",
+                KRAKEN_COOLING, is_on and "gaming" or "normal",
+                notify.shell("error", "Kraken: cooling profile not applied")))
+        end
+        if has_kraken then
+            table.insert(steps, string.format("%s %s", KRAKEN_LCD, is_on and "doom" or "pixel"))
+        end
+        hl.exec_cmd(table.concat(steps, "; "))
     end)
 end

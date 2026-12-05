@@ -31,6 +31,3 @@ require("conf.keybinds")
 
 -- Startup
 require("conf.autostart")
-
--- Noctalia colours
-require("conf.noctalia")

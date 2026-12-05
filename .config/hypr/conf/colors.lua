@@ -1,51 +1,29 @@
 --
 -- conf/colors.lua
--- Noctalia palette as a table of bare hex strings, e.g. { primary = "98a0b3" }
+-- The desktop palette as a table of bare hex strings, e.g. { primary = "98a0b3" }
+--
+-- These are the last colours Noctalia's scheme gave Hyprland before it was
+-- removed (2026-12-05); conf/vanity.lua paints the borders and groups with them.
 --
 
 -------------------------------------------------------
 -- Configuration
 -------------------------------------------------------
 
-local COLORS_FILE = (os.getenv("HOME") or "")
-    .. "/.config/hypr/noctalia/noctalia-colors.conf"
-
-local fallback = {
+local palette = {
     primary        = "98a0b3",
-    surface        = "1c1e21",
     secondary      = "8d8da5",
-    error          = "fd4663",
     tertiary       = "938fa3",
+    error          = "fd4663",
+    surface        = "1c1e21",
     surface_lowest = "0e0f11",
+    on_surface     = "f2f2f3",
+    on_secondary   = "1c1d22",
+    on_error       = "1c1d22",
 }
-
--------------------------------------------------------
--- Helpers
--------------------------------------------------------
-
---- Parse `$name = rgb(hex)` / `rgba(hex)` lines; alpha is dropped.
---- @return table<string, string>
-local function load()
-    local f = io.open(COLORS_FILE, "r")
-    if not f then return fallback end
-
-    local colors = {}
-    for line in f:lines() do
-        local name, hex = line:match("^%s*%$([%w_]+)%s*=%s*rgba?%(([%x]+)%)")
-        if name and hex then
-            colors[name] = hex:sub(1, 6)
-        end
-    end
-    f:close()
-
-    for k, v in pairs(fallback) do
-        if not colors[k] then colors[k] = v end
-    end
-    return colors
-end
 
 -------------------------------------------------------
 -- Apply
 -------------------------------------------------------
 
-return load()
+return palette

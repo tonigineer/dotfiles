@@ -39,15 +39,11 @@ local function retry(command, tries, delay)
     )
 end
 
---- tonish is the shell at login; Noctalia stays installed and takes over
---- only where tonish is not. Through shell-switch where it exists, so that
---- its state and log stay right for the switch button on the bar.
+--- tonish is the shell at login, through shell-switch where it exists, so
+--- that its state and log stay right for the switch button on the bar.
 --- @return string
 local function shell_command()
-    if exists(TONISH) then
-        return exists(SHELL_SWITCH) and SHELL_SWITCH .. " tonish" or TONISH
-    end
-    return exists(SHELL_SWITCH) and SHELL_SWITCH .. " noctalia" or "noctalia"
+    return exists(SHELL_SWITCH) and SHELL_SWITCH .. " tonish" or TONISH
 end
 
 -------------------------------------------------------
@@ -56,7 +52,7 @@ end
 
 local cmds = {
     { label = "Keyring",        cmd = "gnome-keyring-daemon --restart --components=secrets" },
-    { label = "Shell",          cmd = shell_command() },
+    { label = "Shell",          cmd = shell_command(), when = exists(TONISH) },
     -- No dbus-update-activation-environment here: Hyprland imports
     -- WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP & co. itself and starts hyprland-session.target.
     -- The Leviathan sometimes fails to enumerate at login, hence the retry.

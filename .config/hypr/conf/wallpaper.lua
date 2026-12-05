@@ -27,21 +27,6 @@ local picker_start_delay_ms = 250
 -- Restore if the picker's layer never appears.
 local open_timeout_ms = 5000
 
-local runtime_dir = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
-local bar_flag = runtime_dir .. "/hypr-wallpaper-bar-hidden"
-local bar_lock = runtime_dir .. "/hypr-wallpaper-bar.lock"
-
--- bar-hide keeps the layer mapped, so visibility is read from `noctalia msg
--- status`; the flock keeps hide/show ordered on quick open/close.
--- The bar animates itself; only [shell.animation] in Noctalia silences that.
--- tonish has no bar-hide message yet: under it, `status` fails and both no-op.
-local bar_hide_cmd = string.format(
-    [[flock %s sh -c 'if noctalia msg status | grep -Eq "\"barVisible\": *true"; then noctalia msg bar-hide >/dev/null && touch %s; fi']],
-    bar_lock, bar_flag)
-local bar_show_cmd = string.format(
-    [[flock %s sh -c '[ -e %s ] && rm -f %s && noctalia msg bar-show >/dev/null']],
-    bar_lock, bar_flag, bar_flag)
-
 -------------------------------------------------------
 -- Helpers
 -------------------------------------------------------
@@ -140,8 +125,6 @@ local function restore()
             end
         end
     end
-
-    hl.dispatch(hl.dsp.exec_cmd(bar_show_cmd))
 end
 
 -------------------------------------------------------
@@ -221,7 +204,7 @@ function M.open(args)
 
     clear()
     hl.dispatch(hl.dsp.exec_cmd(string.format(
-        "%s; sleep %.3f; %s", bar_hide_cmd, picker_start_delay_ms / 1000, cmd)))
+        "sleep %.3f; %s", picker_start_delay_ms / 1000, cmd)))
 
     open_token = open_token + 1
     picker_seen = false
@@ -242,7 +225,6 @@ hl.on("layer.opened", function(layer)
     -- Started without M.open().
     if open_count == 1 and not saved then
         clear()
-        hl.dispatch(hl.dsp.exec_cmd(bar_hide_cmd))
     end
     animations_sync()
 end)

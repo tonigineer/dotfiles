@@ -15,7 +15,6 @@ local HOME = os.getenv("HOME") or ""
 
 --- Target in $HOME -> per-host source in the repo (%s = hostname).
 local links = {
-    { target = "/.local/state/noctalia/settings.toml", source = "/.local/state/noctalia/settings.%s.toml" },
     { target = "/.config/skwd-wall-v2/config.json",    source = "/.config/skwd-wall-v2/config.%s.json" },
 }
 

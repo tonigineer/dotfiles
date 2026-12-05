@@ -465,34 +465,30 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURC
 -- Every key the desktop shell answers. `tonish` is the `tonish msg` words
 -- for it (`tonish msg --help` lists them). Only entries with both `key` and
 -- `tonish` are bound; the rest is the list still to fill:
---   * no `tonish`: Noctalia had the key, tonish has no message for it yet.
---     `noctalia` keeps what `noctalia msg` did there.
+--   * no `tonish`: the key had a shell action before tonish, which has no
+--     message for it yet.
 --   * no `key`:    tonish has the message, it has no key yet.
 local shell_binds = {
     -- Bound
-    { key = "SUPER + R",                 tonish = "launcher toggle",
-        noctalia = "panel-toggle launcher",                       desc = "Toggle app launcher" },
+    { key = "SUPER + R",                 tonish = "launcher toggle",        desc = "Toggle app launcher" },
     -- Super+Shift+; is Super+: on a US layout, as : in vim.
     { key = "SUPER + SHIFT + semicolon", tonish = "vim",
         desc = "tonish command line (theme light, scheme Nord, about, ...)" },
-    { key = "SUPER + SHIFT + Q",         tonish = "power toggle",
-        noctalia = "panel-toggle session",                        desc = "Toggle power menu" },
+    { key = "SUPER + SHIFT + Q",         tonish = "power toggle",           desc = "Toggle power menu" },
     -- What it turns off is set in tonish: Settings › Power › Game Mode.
     { key = "SUPER + F1",                tonish = "gamemode toggle",
         desc = "Toggle game mode (Hyprland looks, power mode, NZXT, DND)" },
 
     -- Keys waiting for a tonish message
     -- SUPER + SHIFT + W opens skwd-wall-v2 meanwhile.
-    { key = "CTRL + ALT + W",            tonish = nil,
-        noctalia = "plugin:wallcards toggle",                     desc = "Toggle wallpaper picker" },
-    { key = "SUPER + BackSpace",         tonish = nil,
-        noctalia = "panel-toggle kenn/keybind-cheatsheet:cheatsheet", desc = "Toggle keybind cheatsheet" },
-    -- Noctalia took the focused monitor's name as an argument: its own
-    -- "current monitor" went stale after an external was unplugged.
+    { key = "CTRL + ALT + W",            tonish = nil, desc = "Toggle wallpaper picker" },
+    { key = "SUPER + BackSpace",         tonish = nil, desc = "Toggle keybind cheatsheet" },
+    -- Pass the focused monitor's name with the message: a shell's own
+    -- "current monitor" can go stale after an external is unplugged.
     { key = "XF86MonBrightnessUp",       tonish = nil, locked = true, repeating = true,
-        noctalia = "brightness-up <monitor>",                     desc = "Raise screen brightness" },
+        desc = "Raise screen brightness" },
     { key = "XF86MonBrightnessDown",     tonish = nil, locked = true, repeating = true,
-        noctalia = "brightness-down <monitor>",                   desc = "Lower screen brightness" },
+        desc = "Lower screen brightness" },
 
     -- tonish messages waiting for a key
     { key = nil, tonish = "notifications toggle", desc = "Toggle notification panel" },

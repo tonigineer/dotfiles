@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Open the skwd-wall-v2 picker via conf/wallpaper.lua (wraps the quoting
-# `hyprctl eval` needs, which Noctalia bar actions cannot carry).
+# `hyprctl eval` needs, which a bar button's command cannot carry).
 # Usage: skwd-open.sh [--mixer]
 
 set -euo pipefail

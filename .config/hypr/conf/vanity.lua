@@ -50,6 +50,48 @@ local border_colors = {
     pinned   = border_gradient(colors.error),
 }
 
+--- @param hex string
+--- @return string
+local function rgb(hex)
+    return "rgb(" .. hex .. ")"
+end
+
+--- Solid palette colours for the window borders and the groups, over the
+--- profile's translucent ones. Elegant's light glass swallows a `surface`
+--- border, so that profile draws both borders in secondary.
+--- @param profile_name string
+local function apply_palette(profile_name)
+    local active, inactive = rgb(colors.primary), rgb(colors.surface)
+    if profile_name == "elegant" then
+        active, inactive = rgb(colors.secondary), "rgba(" .. colors.secondary .. "55)"
+    end
+    hl.config({
+        general = {
+            col = { active_border = active, inactive_border = inactive },
+        },
+        group = {
+            col = {
+                border_active = rgb(colors.secondary),
+                border_inactive = rgb(colors.surface),
+                border_locked_active = rgb(colors.error),
+                border_locked_inactive = rgb(colors.surface),
+            },
+            groupbar = {
+                col = {
+                    active = rgb(colors.secondary),
+                    inactive = rgb(colors.surface),
+                    locked_active = rgb(colors.error),
+                    locked_inactive = rgb(colors.surface),
+                },
+                text_color = rgb(colors.on_secondary),
+                text_color_inactive = rgb(colors.on_surface),
+                text_color_locked_active = rgb(colors.on_error),
+                text_color_locked_inactive = rgb(colors.on_surface),
+            },
+        },
+    })
+end
+
 -------------------------------------------------------
 -- Curves
 -------------------------------------------------------
@@ -191,9 +233,7 @@ local profile = read_profile()
 
 local function apply_appearance()
     hl.config(profiles[profile])
-
-    -- Re-apply live Noctalia border colours over the static ones above.
-    require("conf.noctalia").apply()
+    apply_palette(profile)
 
     -- After hl.config, so listeners read the new decoration values.
     for _, fn in ipairs(listeners) do

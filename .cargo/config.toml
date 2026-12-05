@@ -1,0 +1,10 @@
+# ~/.cargo/config.toml
+# Reference: https://doc.rust-lang.org/cargo/reference/config.html
+
+[build]
+# At most 8 compile jobs at once instead of one per logical CPU (32 on Z790E).
+# rustc's codegen threads draw from the same pool, so this also bounds how many
+# LLVM units of a release/LTO build are in memory at once, each one or more GB.
+# A full-width build next to the local Strata model pushed the desktop into swap
+# on 2026-12-05. `cargo build -j N` or CARGO_BUILD_JOBS=N overrides it per build.
+jobs = 8

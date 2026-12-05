@@ -4,11 +4,10 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-58E1FF?logo=hyprland&logoColor=black)](https://hypr.land/)
 [![Wayland](https://img.shields.io/badge/Wayland-FFBC00?logo=wayland&logoColor=black)](https://wayland.freedesktop.org/)
 [![NVIDIA](https://img.shields.io/badge/NVIDIA-76B900?logo=nvidia&logoColor=white)](./.config/hypr/conf/nvidia.lua)
-[![Noctalia](https://img.shields.io/badge/Noctalia-v5-A6ADC8)](https://github.com/noctalia-dev/noctalia-shell)
 [![Lua](https://img.shields.io/badge/config-Lua-2C2D72?logo=lua&logoColor=white)](./.config/hypr)
 
 Configuration files and assets for an Arch Linux desktop built on
-[Hyprland](https://hypr.land/) and [Noctalia](https://github.com/noctalia-dev/noctalia-shell).
+[Hyprland](https://hypr.land/), with tonish as its desktop shell.
 
 https://github.com/user-attachments/assets/7b247a8c-477b-4e10-9877-bc6708d388e6
 
@@ -20,7 +19,7 @@ https://github.com/user-attachments/assets/7b247a8c-477b-4e10-9877-bc6708d388e6
 ## Components
 
 - **Compositor:** [Hyprland](https://hypr.land/), configured in its [native Lua API](https://wiki.hypr.land/)
-- **Shell:** [Noctalia](https://github.com/noctalia-dev/noctalia-shell) v5
+- **Shell:** tonish, built separately and not part of this repository
 - **Wallpaper:** [skwd-wall](https://github.com/liixini/skwd-wall)
 - **Greeter / lock screen:** [SDDM](https://github.com/sddm/sddm) with [qylock](https://github.com/Darkkal44/qylock)
 - **Terminal:** [kitty](https://sw.kovidgoyal.net/kitty/) with [yazi](https://github.com/sxyazi/yazi)
@@ -35,14 +34,13 @@ Hyprland reads `/etc/hostname` on startup and links the matching files
 ([`conf/hostfiles.lua`](./.config/hypr/conf/hostfiles.lua)). Unknown hosts get a
 warning at login.
 
-- **`Z790E`:** [monitors](./.config/hypr/conf/hosts/Z790E.lua), [Noctalia](./.local/state/noctalia/settings.Z790E.toml), [skwd-wall](./.config/skwd-wall-v2/config.Z790E.json)
-- **`X13GEN5`:** [monitors](./.config/hypr/conf/hosts/X13GEN5.lua), [Noctalia](./.local/state/noctalia/settings.X13GEN5.toml), [skwd-wall](./.config/skwd-wall-v2/config.X13GEN5.json)
-- ***other*:** [default monitors](./.config/hypr/conf/hosts/default.lua), built-in Noctalia and skwd-wall defaults
+- **`Z790E`:** [monitors](./.config/hypr/conf/hosts/Z790E.lua), [skwd-wall](./.config/skwd-wall-v2/config.Z790E.json)
+- **`X13GEN5`:** [monitors](./.config/hypr/conf/hosts/X13GEN5.lua), [skwd-wall](./.config/skwd-wall-v2/config.X13GEN5.json)
+- ***other*:** [default monitors](./.config/hypr/conf/hosts/default.lua), built-in skwd-wall defaults
 
 ## Key bindings
 
 The complete list is in [`conf/keybinds.lua`](./.config/hypr/conf/keybinds.lua).
-<kbd>SUPER</kbd> + <kbd>BackSpace</kbd> shows it on screen.
 
 - <kbd>SUPER</kbd> + <kbd>RETURN</kbd>: Terminal
 - <kbd>SUPER</kbd> + <kbd>R</kbd>: Application launcher
@@ -53,7 +51,7 @@ The complete list is in [`conf/keybinds.lua`](./.config/hypr/conf/keybinds.lua).
 - <kbd>SUPER</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>: Move focus
 - <kbd>SUPER</kbd> + <kbd>1</kbd>–<kbd>9</kbd>: Switch workspace (add <kbd>SHIFT</kbd> to move the window)
 - <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd>: Lock screen
-- <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Q</kbd>: Session menu
+- <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Q</kbd>: Power menu
 
 ## Earlier setups
 

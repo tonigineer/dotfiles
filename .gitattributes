@@ -1,3 +1,0 @@
-# Commits `api_key = ""` while the worktree keeps the live Wallhaven key.
-# The filter itself must be defined in git config.
-.local/state/noctalia/settings.*.toml filter=noctalia-key

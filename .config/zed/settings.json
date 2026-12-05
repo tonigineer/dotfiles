@@ -154,7 +154,7 @@
   "theme": {
     "dark": "Vague",
     "light": "Noctalia Light Transparent",
-    // Follows Noctalia's theme mode.
+    // Set here: Noctalia switched it with its theme mode until it was removed.
     "mode": "dark",
   },
   "title_bar": {

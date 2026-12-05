@@ -197,7 +197,7 @@
     "authority": "noctalia",
     "noctaliaPureBlack": false,
     "noctaliaScheme": "muted",
-    "policy": "wallpaper"
+    "policy": "off"
   },
   "transition": {
     "durationMs": 1000,

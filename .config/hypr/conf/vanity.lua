@@ -1,6 +1,7 @@
 --
 -- conf/vanity.lua
--- Animations, appearance profiles and gamemode
+-- Animations and appearance profiles. tonish owns the game mode: it switches
+-- Hyprland's looks off itself and puts them back (Settings › Power › Game Mode).
 -- Reference: https://wiki.hypr.land/Configuring/Animations/
 -- Curves:  https://www.cssportal.com/css-cubic-bezier-generator/
 --
@@ -23,6 +24,10 @@ local listeners = {}
 local function on_gamemode_change(fn)
     table.insert(listeners, fn)
 end
+
+-- A mirror of tonish's game mode for the listeners, set by its on_command and
+-- off_command. A Hyprland reload resets it to false while the game mode stays.
+local gamemode = false
 
 -------------------------------------------------------
 -- Border Colors
@@ -162,36 +167,16 @@ local profiles = {
     },
 }
 
--- Overrides the active profile; resets opacities a profile may have lowered.
-local game = {
-    animations = { enabled = false },
-    decoration = {
-        rounding = 0,
-        active_opacity = 1.0,
-        inactive_opacity = 1.0,
-        shadow = { enabled = false },
-        blur = { enabled = false },
-    },
-    general = {
-        border_size = 0,
-        gaps_in = 0,
-        gaps_out = 0,
-    },
-    misc = {
-        animate_mouse_windowdragging = false,
-        animate_manual_resizes = false,
-    },
-}
-
 -------------------------------------------------------
 -- State
 -------------------------------------------------------
 
 local HOME = os.getenv("HOME") or ""
 
--- Persists the profile across reloads and reboots; gamemode deliberately not.
+-- Persists the profile across reloads and reboots.
 local PROFILE_FILE = HOME .. "/.local/state/desktop-profile/name"
 local PROFILE_CMD = HOME .. "/.local/bin/desktop-profile"
+local TONISH = HOME .. "/.local/bin/tonish"
 
 --- @return string
 local function read_profile()
@@ -203,10 +188,9 @@ local function read_profile()
 end
 
 local profile = read_profile()
-local gamemode = false
 
 local function apply_appearance()
-    hl.config(gamemode and game or profiles[profile])
+    hl.config(profiles[profile])
 
     -- Re-apply live Noctalia border colours over the static ones above.
     require("conf.noctalia").apply()
@@ -215,42 +199,22 @@ local function apply_appearance()
     for _, fn in ipairs(listeners) do
         fn(gamemode)
     end
+
+    -- The profile has just put back what the game mode turned off: tonish
+    -- takes these values as the ones to restore and turns them off again.
+    hl.exec_cmd(TONISH .. " msg gamemode reapply >/dev/null 2>&1")
 end
 
 -------------------------------------------------------
--- Session side effects
+-- Game mode
 -------------------------------------------------------
 
---- Not called from apply_appearance(): reloads would clobber a manual DND or
---- caffeine state.
+--- tonish's on_command and off_command call this through `hyprctl eval`.
 --- @param is_on boolean
-local function apply_session(is_on)
-    hl.exec_cmd(string.format(
-        "noctalia msg notification-dnd-set %s; noctalia msg caffeine-%s",
-        is_on and "on" or "off",
-        is_on and "enable" or "disable"
-    ))
-end
-
--------------------------------------------------------
--- Toggle
--------------------------------------------------------
-
-local function toggle_gamemode()
-    gamemode = not gamemode
-    apply_appearance()
-    apply_session(gamemode)
-    if gamemode then
-        notify.success("Gamemode enabled")
-    else
-        notify.info("Gamemode disabled")
-    end
-end
-
---- Used via `hyprctl eval` after resume from hibernation.
-local function disable_gamemode()
-    if gamemode then
-        toggle_gamemode()
+local function game_changed(is_on)
+    gamemode = is_on
+    for _, fn in ipairs(listeners) do
+        fn(gamemode)
     end
 end
 
@@ -264,7 +228,7 @@ local function set_profile(name)
     apply_appearance()
     hl.exec_cmd(PROFILE_CMD .. " " .. name)
     notify.info((name:gsub("^%l", string.upper)) .. " profile"
-        .. (gamemode and " (after gamemode)" or ""))
+        .. (gamemode and " (after game mode)" or ""))
 end
 
 local function toggle_profile()
@@ -294,9 +258,7 @@ end
 
 return {
     border_colors = border_colors,
-    toggle_gamemode = toggle_gamemode,
-    disable_gamemode = disable_gamemode,
-    is_gamemode = function() return gamemode end,
+    game_changed = game_changed,
     on_gamemode_change = on_gamemode_change,
     set_profile = set_profile,
     toggle_profile = toggle_profile,

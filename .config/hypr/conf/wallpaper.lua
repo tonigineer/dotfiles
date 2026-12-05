@@ -34,6 +34,7 @@ local bar_lock = runtime_dir .. "/hypr-wallpaper-bar.lock"
 -- bar-hide keeps the layer mapped, so visibility is read from `noctalia msg
 -- status`; the flock keeps hide/show ordered on quick open/close.
 -- The bar animates itself; only [shell.animation] in Noctalia silences that.
+-- tonish has no bar-hide message yet: under it, `status` fails and both no-op.
 local bar_hide_cmd = string.format(
     [[flock %s sh -c 'if noctalia msg status | grep -Eq "\"barVisible\": *true"; then noctalia msg bar-hide >/dev/null && touch %s; fi']],
     bar_lock, bar_flag)

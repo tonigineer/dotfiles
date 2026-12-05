@@ -16,7 +16,9 @@ local dvdbounce = require("conf.dvdbounce")
 
 local HOME = os.getenv("HOME") or ""
 local SCREENSHOT_DIR = "~/Pictures/Screenshots"
-local NOCTALIA = "noctalia msg"
+-- By full path: Hyprland's PATH has no ~/.local/bin.
+local TONISH = HOME .. "/.local/bin/tonish"
+local SHELL_SWITCH = HOME .. "/.local/bin/shell-switch"
 local RESIZE_STEP = 50
 local ZOOM_IN = 1.1
 local ZOOM_OUT = 0.9
@@ -38,31 +40,26 @@ local function layout_bind(bind_table)
     end
 end
 
---- @param action string
+--- @param message string  `tonish msg` words, e.g. "launcher toggle"
 --- @return table
-local function noctalia(action)
-    return hl.dsp.exec_cmd(NOCTALIA .. " " .. action)
+local function tonish(message)
+    return hl.dsp.exec_cmd(TONISH .. " msg " .. message)
 end
 
---- Noctalia brightness step for the focused monitor. Noctalia's own
---- "current monitor" can go stale (e.g. after an external was unplugged),
---- so the output name is passed explicitly at key-press time.
---- @param direction string "up" | "down"
---- @return function
-local function noctalia_brightness(direction)
-    return function()
-        local mon = hl.get_active_monitor()
-        local target = mon and (" " .. mon.name) or ""
-        hl.dispatch(hl.dsp.exec_cmd(NOCTALIA .. " brightness-" .. direction .. target))
-    end
-end
+--- Restarted through shell-switch where it exists, so the new tonish gets
+--- its log and ~/.local/bin on its PATH, as at login. `msg quit` returns
+--- only once the old one is gone.
+local RESTART_SHELL = string.format(
+    "%s msg quit; if [ -x %s ]; then %s tonish; else setsid -f %s; fi",
+    TONISH, SHELL_SWITCH, SHELL_SWITCH, TONISH
+)
 
 -------------------------------------------------------
 -- 1. Session
 -------------------------------------------------------
 
 hl.bind("SUPER + SHIFT + R", hl.dsp.reload_config(), { desc = "Reload Hyprland config" })
-hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("pkill noctalia; sleep 0.1; noctalia"), { desc = "Restart Noctalia shell" })
+hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd(RESTART_SHELL), { desc = "Restart tonish shell" })
 hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd(HOME .. "/.local/share/quickshell-lockscreen/lock.sh"),
     { desc = "Lock screen" })
 
@@ -192,6 +189,8 @@ local function change_layout()
         workspace = tostring(ws.id),
         layout = new_layout,
     })
+    -- Hyprland announces no layout change; this has tonish's bar show it now.
+    hl.dispatch(tonish("layout"))
     notify.info("Layout changed to: " .. new_layout)
 end
 
@@ -241,11 +240,6 @@ hl.bind("SUPER + SHIFT + W", function() require("conf.wallpaper").open() end,
     { desc = "Launch wallpaper tool (skwd-wall-v2), wallpaper-only view" })
 hl.bind("SUPER + D", function() require("conf.wallpaper").toggle_desktop() end,
     { desc = "Toggle bare desktop (hide / bring back all windows)" })
--- Super+Shift+; is Super+: on a US layout: tonish's command line, as : in vim.
--- By its full path: Hyprland's PATH has no ~/.local/bin.
-hl.bind("SUPER + SHIFT + semicolon",
-    hl.dsp.exec_cmd((os.getenv("HOME") or "") .. "/.local/bin/tonish msg vim"),
-    { desc = "tonish command line (theme light, scheme Nord, about, ...)" })
 
 -------------------------------------------------------
 -- 6. Media Streaming
@@ -436,7 +430,6 @@ local function blank_screens()
     end, { timeout = BLANK_DELAY_MS, type = "oneshot" })
 end
 
-hl.bind("SUPER + F1", function() vanity.toggle_gamemode() end, { desc = "Toggle gamemode (no animations)" })
 hl.bind("SUPER + F2", function() hyprland_logging() end, { desc = "Tail Hyprland Lua log" })
 hl.bind("SUPER + F3", function() dvdbounce.toggle() end, { desc = "Toggle DVD bounce" })
 hl.bind("SUPER + F4", function() themes.toggle_cursor() end, { desc = "Toggle cursor theme" })
@@ -466,21 +459,56 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURC
     { locked = true, desc = "Mute microphone" })
 
 -------------------------------------------------------
--- 10. Noctalia overrides
+-- 10. Shell (tonish)
 -------------------------------------------------------
 
-hl.unbind("SUPER + R")
-hl.unbind("SUPER + SHIFT + Q")
-hl.unbind("XF86MonBrightnessUp")
-hl.unbind("XF86MonBrightnessDown")
+-- Every key the desktop shell answers. `tonish` is the `tonish msg` words
+-- for it (`tonish msg --help` lists them). Only entries with both `key` and
+-- `tonish` are bound; the rest is the list still to fill:
+--   * no `tonish`: Noctalia had the key, tonish has no message for it yet.
+--     `noctalia` keeps what `noctalia msg` did there.
+--   * no `key`:    tonish has the message, it has no key yet.
+local shell_binds = {
+    -- Bound
+    { key = "SUPER + R",                 tonish = "launcher toggle",
+        noctalia = "panel-toggle launcher",                       desc = "Toggle app launcher" },
+    -- Super+Shift+; is Super+: on a US layout, as : in vim.
+    { key = "SUPER + SHIFT + semicolon", tonish = "vim",
+        desc = "tonish command line (theme light, scheme Nord, about, ...)" },
+    { key = "SUPER + SHIFT + Q",         tonish = "power toggle",
+        noctalia = "panel-toggle session",                        desc = "Toggle power menu" },
+    -- What it turns off is set in tonish: Settings › Power › Game Mode.
+    { key = "SUPER + F1",                tonish = "gamemode toggle",
+        desc = "Toggle game mode (Hyprland looks, power mode, NZXT, DND)" },
 
-hl.bind("SUPER + R", noctalia("panel-toggle launcher"), { desc = "Toggle app launcher" })
-hl.bind("SUPER + SHIFT + Q", noctalia("panel-toggle session"), { desc = "Toggle session menu" })
-hl.bind("CTRL + ALT + W", noctalia("plugin:wallcards toggle"), { desc = "Toggle wallpaper picker" })
-hl.bind("SUPER + BackSpace", noctalia("panel-toggle kenn/keybind-cheatsheet:cheatsheet"),
-    { desc = "Toggle keybind cheatsheet" })
+    -- Keys waiting for a tonish message
+    -- SUPER + SHIFT + W opens skwd-wall-v2 meanwhile.
+    { key = "CTRL + ALT + W",            tonish = nil,
+        noctalia = "plugin:wallcards toggle",                     desc = "Toggle wallpaper picker" },
+    { key = "SUPER + BackSpace",         tonish = nil,
+        noctalia = "panel-toggle kenn/keybind-cheatsheet:cheatsheet", desc = "Toggle keybind cheatsheet" },
+    -- Noctalia took the focused monitor's name as an argument: its own
+    -- "current monitor" went stale after an external was unplugged.
+    { key = "XF86MonBrightnessUp",       tonish = nil, locked = true, repeating = true,
+        noctalia = "brightness-up <monitor>",                     desc = "Raise screen brightness" },
+    { key = "XF86MonBrightnessDown",     tonish = nil, locked = true, repeating = true,
+        noctalia = "brightness-down <monitor>",                   desc = "Lower screen brightness" },
 
-hl.bind("XF86MonBrightnessUp", noctalia_brightness("up"),
-    { locked = true, repeating = true, desc = "Raise screen brightness" })
-hl.bind("XF86MonBrightnessDown", noctalia_brightness("down"),
-    { locked = true, repeating = true, desc = "Lower screen brightness" })
+    -- tonish messages waiting for a key
+    { key = nil, tonish = "notifications toggle", desc = "Toggle notification panel" },
+    { key = nil, tonish = "notifications dnd",    desc = "Toggle Do not disturb" },
+    { key = nil, tonish = "notifications clear",  desc = "Dismiss all notifications" },
+    { key = nil, tonish = "clock toggle",         desc = "Toggle clock panel" },
+    { key = nil, tonish = "sound toggle",         desc = "Toggle sound panel" },
+    { key = nil, tonish = "net toggle",           desc = "Toggle network traffic panel" },
+    { key = nil, tonish = "system toggle",        desc = "Toggle CPU / memory panel" },
+    { key = nil, tonish = "gpu toggle",           desc = "Toggle GPU panel" },
+    { key = nil, tonish = "hud",                  desc = "Toggle tonish HUD (fps, cpu, mem)" },
+    { key = nil, tonish = "powermode toggle",     desc = "Toggle power mode panel" },
+}
+
+for _, b in ipairs(shell_binds) do
+    if b.key and b.tonish then
+        hl.bind(b.key, tonish(b.tonish), { desc = b.desc, locked = b.locked, repeating = b.repeating })
+    end
+end

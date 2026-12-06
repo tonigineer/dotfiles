@@ -115,10 +115,6 @@ hl.window_rule({
 local workspace_rules = {
     { class = "^(?i)dev.zed.Zed$", workspace = "2" },
     { class = "^(?i)steam$", title = "negative:" .. STEAM_MENU_TITLE, workspace = "4" },
-    { class = "^(?i)steam_app_\\d+$", workspace = "4" },
-    { class = "^(?i)dota2$", workspace = "4" },
-    -- Factorio's bundled SDL3 sets this app ID
-    { class = "^(?i)(com\\.factorio\\.)?factorio$", workspace = "4" },
     { class = "^(?i)teamspeak-client$", workspace = "special:communication" },
     { class = "^(?i)Discord|Vesktop$", workspace = "special:communication", silent = true },
     { class = "^(?i)spotify$", workspace = "special:communication", silent = true },
@@ -138,12 +134,24 @@ end
 -- Gaming
 -------------------------------------------------------
 
--- Game content: with cursor.no_break_fs_vrr at its default (2), the mouse
--- cursor does not interrupt VRR in fullscreen windows tagged like this.
+-- The one list of games: every rule for games matches the tag. Factorio's
+-- bundled SDL3 sets the com.factorio app ID.
 hl.window_rule({
-    name = "Game content",
+    name = "Game tag",
     match = { class = "^(?i)(steam_app_\\d+|dota2|(com\\.factorio\\.)?factorio)$" },
+    tag = "+game",
+})
+
+-- content = "game": with cursor.no_break_fs_vrr at its default (2), the mouse
+-- cursor does not interrupt VRR in a fullscreen game. idle_inhibit covers the
+-- games GameMode doesn't run, which leave tonish's game mode, and its staying
+-- awake, off; nothing acts on it while nothing handles idle.
+hl.window_rule({
+    name = "Games",
+    match = { tag = "game" },
+    workspace = "4",
     content = "game",
+    idle_inhibit = "fullscreen",
 })
 
 hl.window_rule({

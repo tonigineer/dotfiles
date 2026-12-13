@@ -8,7 +8,7 @@ local border_colors = require("conf.vanity").border_colors
 local notify = require("conf.notify")
 
 -------------------------------------------------------
--- Event Handlers
+-- Event handlers
 -------------------------------------------------------
 
 -- Steam opens every menu and dropdown as an XWayland window of its own, with an
@@ -60,7 +60,7 @@ hl.on("workspace.active", function()
 end)
 
 -------------------------------------------------------
--- Window Rules
+-- Window rules
 -------------------------------------------------------
 
 hl.window_rule({
@@ -109,16 +109,12 @@ hl.window_rule({
 })
 
 -------------------------------------------------------
--- Workspace Assignments
+-- Workspace assignments
 -------------------------------------------------------
 
 local workspace_rules = {
     { class = "^(?i)dev.zed.Zed$", workspace = "2" },
     { class = "^(?i)steam$", title = "negative:" .. STEAM_MENU_TITLE, workspace = "4" },
-    { class = "^(?i)steam_app_\\d+$", workspace = "4" },
-    { class = "^(?i)dota2$", workspace = "4" },
-    -- Factorio's bundled SDL3 sets this app ID
-    { class = "^(?i)(com\\.factorio\\.)?factorio$", workspace = "4" },
     { class = "^(?i)teamspeak-client$", workspace = "special:communication" },
     { class = "^(?i)Discord|Vesktop$", workspace = "special:communication", silent = true },
     { class = "^(?i)spotify$", workspace = "special:communication", silent = true },
@@ -138,12 +134,27 @@ end
 -- Gaming
 -------------------------------------------------------
 
--- Game content: with cursor.no_break_fs_vrr at its default (2), the mouse
--- cursor does not interrupt VRR in fullscreen windows tagged like this.
+-- The one list of games: every rule for games matches the tag. Factorio's
+-- bundled SDL3 sets the com.factorio app ID.
 hl.window_rule({
-    name = "Game content",
+    name = "Game tag",
     match = { class = "^(?i)(steam_app_\\d+|dota2|(com\\.factorio\\.)?factorio)$" },
+    tag = "+game",
+})
+
+-- content = "game": with cursor.no_break_fs_vrr at its default (2), the mouse
+-- cursor does not interrupt VRR in a fullscreen game. idle_inhibit covers the
+-- games GameMode doesn't run, which leave tonish's game mode, and its staying
+-- awake, off; nothing acts on it while nothing handles idle. tile: Hyprland
+-- itself floats the window Proton's Wayland driver (PROTON_ENABLE_WAYLAND=1)
+-- opens, at the game's own first size, without any rule of this file.
+hl.window_rule({
+    name = "Games",
+    match = { tag = "game" },
+    workspace = "4",
+    tile = true,
     content = "game",
+    idle_inhibit = "fullscreen",
 })
 
 hl.window_rule({
@@ -214,7 +225,7 @@ hl.window_rule({
     rounding = 8,
 })
 
--- Battle.net UI is drawn at 2x (bottle DPI 192) and gets cut off in a half tile.
+-- Battle.net UI is drawn at 2× (bottle DPI 192) and gets cut off in a half tile.
 hl.window_rule({
     name = "Battle.net",
     match = { class = "^(?i)battle\\.net\\.exe$" },
@@ -228,7 +239,7 @@ hl.window_rule({
 })
 
 -------------------------------------------------------
--- Application Overrides
+-- Application overrides
 -------------------------------------------------------
 
 hl.window_rule({
@@ -334,7 +345,7 @@ hl.window_rule({
 })
 
 -------------------------------------------------------
--- Layer Rules
+-- Layer rules
 -------------------------------------------------------
 
 -- The global `layers` animation fights skwd's own transitions.

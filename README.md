@@ -22,7 +22,8 @@ https://github.com/user-attachments/assets/7b247a8c-477b-4e10-9877-bc6708d388e6
 - **Shell:** tonish, built separately and not part of this repository
 - **Wallpaper:** [skwd-wall](https://github.com/liixini/skwd-wall)
 - **Greeter / lock screen:** [SDDM](https://github.com/sddm/sddm) with [qylock](https://github.com/Darkkal44/qylock)
-- **Terminal:** [kitty](https://sw.kovidgoyal.net/kitty/) with [yazi](https://github.com/sxyazi/yazi)
+- **Terminal:** [kitty](https://sw.kovidgoyal.net/kitty/) with [yazi](https://github.com/sxyazi/yazi), which plays videos inside kitty and [GIFs in its preview](./.config/yazi/plugins/gif-play.yazi/main.lua)
+- **System info:** [btop](https://github.com/aristocratos/btop), [fastfetch](https://github.com/fastfetch-cli/fastfetch)
 - **Editors:** [Zed](https://zed.dev/), [Vim](https://www.vim.org/)
 - **Browser:** [Zen](https://zen-browser.app/)
 - **Media:** [mpv](https://mpv.io/), [Spotify](https://www.spotify.com/) with [Spicetify](https://spicetify.app/), [Vesktop](https://github.com/Vencord/Vesktop)
@@ -44,14 +45,19 @@ The complete list is in [`conf/keybinds.lua`](./.config/hypr/conf/keybinds.lua).
 
 - <kbd>SUPER</kbd> + <kbd>RETURN</kbd>: Terminal
 - <kbd>SUPER</kbd> + <kbd>R</kbd>: Application launcher
-- <kbd>SUPER</kbd> + <kbd>E</kbd>: File manager
+- <kbd>SUPER</kbd> + <kbd>E</kbd>: File manager (add <kbd>SHIFT</kbd> for yazi)
 - <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd>: Close window
 - <kbd>SUPER</kbd> + <kbd>F</kbd>: Toggle floating
 - <kbd>SUPER</kbd> + <kbd>M</kbd>: Toggle fullscreen
 - <kbd>SUPER</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>: Move focus
-- <kbd>SUPER</kbd> + <kbd>1</kbd>–<kbd>9</kbd>: Switch workspace (add <kbd>SHIFT</kbd> to move the window)
+- <kbd>SUPER</kbd> + <kbd>1</kbd>–<kbd>5</kbd>: Switch workspace (add <kbd>SHIFT</kbd> to move the window)
 - <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd>: Lock screen
 - <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Q</kbd>: Power menu
+
+## Install notes
+
+- [Installing Arch Linux](./docs/archlinux-installation.md)
+- [After the installation](./docs/archlinux-post-install.md)
 
 ## Earlier setups
 

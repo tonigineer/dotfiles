@@ -1,3 +1,4 @@
+# Reference: https://yazi-rs.github.io/docs/configuration/keymap
 
 [mgr]
 
@@ -213,6 +214,9 @@ keymap = [
 
 	{ on = "k", run = "arrow prev", desc = "Previous option" },
 	{ on = "j", run = "arrow next", desc = "Next option" },
+
+	{ on = "<C-p>", run = "arrow prev", desc = "Previous option" },
+	{ on = "<C-n>", run = "arrow next", desc = "Next option" },
 
 	{ on = "<Up>",   run = "arrow prev", desc = "Previous option" },
 	{ on = "<Down>", run = "arrow next", desc = "Next option" },

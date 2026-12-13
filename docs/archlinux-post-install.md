@@ -1,129 +1,106 @@
-# Post-Installation of Arch Linux
+# Post-installation of Arch Linux
 
-Things to do after the installation process for [Arch Linux](https://archlinux.org/).
+Things to do after the installation of [Arch Linux](https://archlinux.org/).
 
 > [!IMPORTANT]
-> Use `nmtui` to set up network connections from [tty](https://wiki.archlinux.org/title/Linux_console).
+> Use `nmtui` to set up network connections from the [console](https://wiki.archlinux.org/title/Linux_console).
 
 ## Mandatory
 
-Installation of [paru](https://github.com/Morganamilo/paru) for the [Arch User Repository (AUR)](https://wiki.archlinux.org/title/Arch_User_Repository).
+Install [paru](https://github.com/Morganamilo/paru) for the [Arch User Repository (AUR)](https://wiki.archlinux.org/title/Arch_User_Repository):
 
 ```bash
 sudo pacman -S base-devel git vim
 cd /opt
 sudo git clone https://aur.archlinux.org/paru.git
-sudo chown -R USERNAME:GROUP ./paru
+sudo chown -R "$USER": ./paru
 cd paru
 makepkg -si
 ```
 
-Changes to [pacman](https://wiki.archlinux.org/title/pacman) package manager for people with style and a fast internet connection.
+Set up the [pacman](https://wiki.archlinux.org/title/pacman) package manager in `/etc/pacman.conf`: uncomment `Color` and set `ParallelDownloads = 10`, add `ILoveCandy` for a Pac-Man progress bar (all three under `[options]`), and uncomment the `[multilib]` section:
 
-```bash
-sudo vim /etc/pacman.conf
-
-# Uncomment the following
-ParallelDownloads = 10
+```ini
+[options]
 Color
-
-# Add the following (must be under [options])
+ParallelDownloads = 10
 ILoveCandy
 
-# Uncomment to enable 
 [multilib]
 Include = /etc/pacman.d/mirrorlist
-
-# Run after saving
-paru -Sy
 ```
 
-Some quality of life changes for Vim
+Then refresh the package databases and upgrade:
 
 ```bash
-echo "syntax on
-filetype on
-set noswapfile
-set number
-set expandtab
-set tabstop=4
-set softtabstop=4
-set shiftwidth=4
-set autoindent
-set textwidth=80
-set nobackup
-set hlsearch
-set showmatch
+paru -Syu
+```
 
-inoremap kj <esc>
-inoremap jk <esc>" > ~/.vimrc
+Vim's settings are in [`.vimrc`](../.vimrc). Until the dotfiles are linked into `$HOME`, fetch a copy:
+
+```bash
+curl -fsSL -o ~/.vimrc https://raw.githubusercontent.com/tonigineer/dotfiles/main/.vimrc
 ```
 
 ## Enable hibernation
 
-Create a swap file and add to filesystem table. Refer to [ArchLinux Wiki](https://wiki.archlinux.org/title/Swap) for more information.
+Create a swap file and add it to the file system table. See [Swap](https://wiki.archlinux.org/title/Swap) on the ArchWiki for more.
 
 ```bash
-# Create swap file
-mkswap -U clear --size 4G --file /swapfile
-swapon /swapfile
-chmod 600 /swapfile
+sudo mkswap -U clear --size 4G --file /swapfile
+sudo swapon /swapfile
+sudo chmod 600 /swapfile
 ```
 
-Append the following to `/etc/fstab`
+Append the following to `/etc/fstab`:
 
-```vim
- 13 # swapfile
- 14 /swapfile none swap defaults 0 0
-
+```text
+# swapfile
+/swapfile none swap defaults 0 0
 ```
 
-Edit `/etc/default/grub` with the following:
+Add the resume parameters to `/etc/default/grub`:
 
-```vim
+```sh
 GRUB_CMDLINE_LINUX="resume=UUID=<swap_device_UUID> resume_offset=<swap_file_offset>"
 ```
 
-The values for the `variables` can be obtained via:
+Get the two values with:
 
 ```bash
 # swap_device_UUID
 findmnt -no UUID -T /swapfile
 # swap_file_offset
-filefrag -v /swapfile | awk '$1=="0:" {print substr($4, 1, length($4)-2)}'
+sudo filefrag -v /swapfile | awk '$1=="0:" {print substr($4, 1, length($4)-2)}'
 ```
 
-Run `grub-mkconfig -o /boot/grub/grub.cfg` to apply changes from the default to the config.
+Regenerate GRUB's config with `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
 
-Add **resume** to hooks in `/etc/mkinitcpio.conf` as below, and run `mkinitcpio -P`. The order matters!
+Add the `resume` hook to `HOOKS` in `/etc/mkinitcpio.conf` as below, and rebuild the initramfs with `sudo mkinitcpio -P`. Its position in the list matters.
 
-```vim
+```sh
 HOOKS=(base udev resume autodetect modconf block filesystems keyboard fsck)
 ```
 
-
-
-After rebooting, `systemctl hibernate` should work as expected.
+After a reboot, `systemctl hibernate` works.
 
 ## System specifics
 
-
-### Lenovo X13Gen15
+### Lenovo ThinkPad X13 Gen 5
 
 > [!CAUTION]
-> No audio device recognized
- 
-Open `vim /etc/default/grub` and edit parameters as follow:
+> Without the following, no audio device is recognised.
+
+Add `snd_hda_intel.dmic_detect=0` to the kernel parameters in `/etc/default/grub`:
 
 ```sh
-# Add `snd_hda_intel.dmic_detect=0` to parameters
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash snd_hda_intel.dmic_detect=0"
 ```
 
-Finally, update grub with `grub-mkconfig -o /boot/grub/grub.cfg`.
+Then regenerate GRUB's config with `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
 
 > [!TIP]
-> Change font in TTY.
+> A larger font for the console.
 
 Add the following to `/etc/vconsole.conf`:
 
@@ -134,5 +111,8 @@ KEYMAP=us
 FONT=ter-132n
 ```
 
-The needed [terminus-font](https://aur.archlinux.org/packages/terminus-font-ttf) is added via the [install script](../scripts/install.sh).
+The font comes with the [terminus-font](https://archlinux.org/packages/extra/any/terminus-font/) package:
 
+```bash
+sudo pacman -S terminus-font
+```

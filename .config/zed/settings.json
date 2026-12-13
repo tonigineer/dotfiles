@@ -153,9 +153,10 @@
   },
   "theme": {
     "dark": "Vague",
-    "light": "Noctalia Light Transparent",
-    // Set here: Noctalia switched it with its theme mode until it was removed.
-    "mode": "dark",
+    "light": "tonish",
+    // "light" picks the tonish theme, which follows tonish's light and dark
+    // by itself; tonish leaves this file alone, so nothing switches the mode.
+    "mode": "light",
   },
   "title_bar": {
     "show_menus": false,

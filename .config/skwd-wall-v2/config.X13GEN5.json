@@ -194,10 +194,14 @@
     "livePreview": true
   },
   "theme": {
-    "authority": "noctalia",
+    "authority": "skwd",
+    "engine": "skwd-iris",
     "noctaliaPureBlack": false,
     "noctaliaScheme": "muted",
-    "policy": "off"
+    "policy": "wallpaper",
+    "targets": [
+      "noctalia"
+    ]
   },
   "transition": {
     "durationMs": 1000,

@@ -1,3 +1,4 @@
+# Reference: https://yazi-rs.github.io/docs/configuration/yazi
 
 [mgr]
 ratio          = [ 1, 3, 3 ]
@@ -16,48 +17,46 @@ title_format   = "Yazi: {cwd}"
 [preview]
 wrap            = "no"
 tab_size        = 2
-max_width       = 600
-max_height      = 900
+# Sized to fill the preview pane of a half-screen kitty on Z790E (about 800 px at 2×)
+# and of a full-screen one on X13GEN5. The scaled copies are cached in /tmp, which
+# is RAM: 44 to 159 KB per 4K wallpaper at this size, 17 to 64 KB at yazi's 600 × 900.
+max_width       = 1000
+max_height      = 1500
 cache_dir       = ""
 image_delay     = 30
 image_filter    = "triangle"
 image_quality   = 75
-sixel_fraction  = 15
 ueberzug_scale  = 1
 ueberzug_offset = [ 0, 0, 0, 0 ]
 
 [opener]
 edit = [
-	{ run = '${EDITOR:-nvim} "$@"', desc = "$EDITOR", block = true, for = "unix" },
-	{ run = 'code %*',    orphan = true, desc = "code",           for = "windows" },
-	{ run = 'code -w %*', block = true,  desc = "code (block)",   for = "windows" },
+	{ run = '${EDITOR:-nvim} %s', desc = "$EDITOR", block = true },
 ]
 open = [
-	{ run = 'xdg-open "$1"', orphan = true, desc = "Open", for = "linux" },
-	{ run = 'open "$@"',                    desc = "Open", for = "macos" },
-	{ run = 'start "" "%1"', orphan = true, desc = "Open", for = "windows" },
-	{ run = 'termux-open "$1"',             desc = "Open", for = "android" },
+	{ run = 'xdg-open %s1', orphan = true, desc = "Open" },
 ]
 reveal = [
-	{ run = 'xdg-open "$(dirname "$1")"',           desc = "Reveal", for = "linux" },
-	{ run = 'open -R "$1"',                         desc = "Reveal", for = "macos" },
-	{ run = 'explorer /select,"%1"', orphan = true, desc = "Reveal", for = "windows" },
-	{ run = 'termux-open "$(dirname "$1")"',        desc = "Reveal", for = "android" },
-	{ run = '''clear; exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+	{ run = 'xdg-open %d1', desc = "Reveal" },
+	{ run = '''clear; exiftool %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF" },
 ]
 extract = [
-	{ run = 'ya pub extract --list "$@"', desc = "Extract here", for = "unix" },
-	{ run = 'ya pub extract --list %*',   desc = "Extract here", for = "windows" },
+	{ run = 'ya pub extract --list %s', desc = "Extract here" },
 ]
 play = [
-	{ run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
-	{ run = 'mpv --force-window %*', orphan = true, for = "windows" },
-	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+	# First, so that o and Enter play inside kitty; the window stays in Shift+O's menu.
+	# mpv's manual (0.42, the kitty video output) calls shared memory much faster
+	# than sending the frames as escape codes, and says that output may need
+	# --profile=sw-fast for decent performance.
+	{ run = 'mpv --vo=kitty --vo-kitty-use-shm=yes --profile=sw-fast --really-quiet %s', block = true, desc = "Play in terminal" },
+	{ run = 'mpv --force-window %s', orphan = true, desc = "Play in a window" },
+	# ffprobe ships with ffmpeg, which mpv needs anyway; mediainfo isn't installed.
+	{ run = '''clear; ffprobe -hide_banner %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show media info" },
 ]
 
 [open]
 rules = [
-	{ mime = "inode/directory", use = [ "edit", "open", "reveal" ] },
+	{ mime = "folder/*", use = [ "edit", "open", "reveal" ] },
 	{ mime = "text/*", use = [ "edit", "reveal" ] },
 	{ mime = "image/*", use = [ "open", "reveal" ] },
 	{ mime = "{audio,video}/*", use = [ "play", "reveal" ] },
@@ -71,72 +70,63 @@ rules = [
 micro_workers    = 10
 macro_workers    = 10
 bizarre_retry    = 3
-image_alloc      = 536870912  # 512MB
+image_alloc      = 536870912  # 512 MiB
 image_bound      = [ 0, 0 ]
 suppress_preload = false
 
 [plugin]
+prepend_previewers = [
+	{ mime = "image/gif", run = "gif-play" },
+]
 prepend_fetchers = [
-	{ id = "mime", url = "*", run = "mime", prio = "high", group = "mime" },
-	{ id = "git", url = "*", run = "git", group = "git" },
-	{ id = "git", url = "*/", run = "git", group = "git" },
+	{ url = "*",  run = "git", group = "git" },
+	{ url = "*/", run = "git", group = "git" },
 ]
 [input]
 cursor_blink = false
 
-# cd
 cd_title  = "Change directory:"
 cd_origin = "top-center"
 cd_offset = [ 0, 2, 50, 3 ]
 
-# create
 create_title  = [ "Create:", "Create (dir):" ]
 create_origin = "top-center"
 create_offset = [ 0, 2, 50, 3 ]
 
-# rename
 rename_title  = "Rename:"
 rename_origin = "hovered"
 rename_offset = [ 0, 1, 50, 3 ]
 
-# filter
 filter_title  = "Filter:"
 filter_origin = "top-center"
 filter_offset = [ 0, 2, 50, 3 ]
 
-# find
 find_title  = [ "Find next:", "Find previous:" ]
 find_origin = "top-center"
 find_offset = [ 0, 2, 50, 3 ]
 
-# search
 search_title  = "Search via {n}:"
 search_origin = "top-center"
 search_offset = [ 0, 2, 50, 3 ]
 
-# shell
 shell_title  = [ "Shell:", "Shell (block):" ]
 shell_origin = "top-center"
 shell_offset = [ 0, 2, 50, 3 ]
 
 [confirm]
-# trash
 trash_title 	= "Trash {n} selected file{s}?"
 trash_origin	= "center"
 trash_offset	= [ 0, 0, 70, 20 ]
 
-# delete
 delete_title 	= "Permanently delete {n} selected file{s}?"
 delete_origin	= "center"
 delete_offset	= [ 0, 0, 70, 20 ]
 
-# overwrite
 overwrite_title   = "Overwrite file?"
 overwrite_content = "Will overwrite the following file:"
 overwrite_origin  = "center"
 overwrite_offset  = [ 0, 0, 50, 15 ]
 
-# quit
 quit_title   = "Quit?"
 quit_content = "The following tasks are still running, are you sure you want to quit?"
 quit_origin  = "center"

@@ -145,11 +145,14 @@ hl.window_rule({
 -- content = "game": with cursor.no_break_fs_vrr at its default (2), the mouse
 -- cursor does not interrupt VRR in a fullscreen game. idle_inhibit covers the
 -- games GameMode doesn't run, which leave tonish's game mode, and its staying
--- awake, off; nothing acts on it while nothing handles idle.
+-- awake, off; nothing acts on it while nothing handles idle. tile: Hyprland
+-- floats the window Proton's Wayland driver (PROTON_ENABLE_WAYLAND=1) opens,
+-- at the game's own first size, before any rule of this file floats anything.
 hl.window_rule({
     name = "Games",
     match = { tag = "game" },
     workspace = "4",
+    tile = true,
     content = "game",
     idle_inhibit = "fullscreen",
 })

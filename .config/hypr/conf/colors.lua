@@ -5,8 +5,8 @@
 -- tonish writes its colour scheme into ../tonish.lua while theme.apps.hyprland
 -- is on, and asks Hyprland to reload at every change of it; conf/vanity.lua
 -- paints the borders and groups with these. Each fallback is the last colour
--- Noctalia's scheme gave Hyprland before it was removed (2026-12-05), so that
--- Hyprland looks as it did without tonish.lua.
+-- Noctalia's scheme gave Hyprland before Noctalia was removed (2026-12-05), so
+-- that Hyprland keeps that look without tonish.lua.
 --
 
 -------------------------------------------------------

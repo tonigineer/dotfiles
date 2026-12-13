@@ -27,6 +27,7 @@ user_pref("widget.dmabuf.force-enabled", true);
 user_pref("media.hardware-video-decoding.force-enabled", true);
 user_pref("media.ffmpeg.vaapi.enabled", true);
 
-// Without it Zen ignores userChrome.css and the Noctalia overrides.
+// Zen reads userChrome.css, which imports tonish's stylesheet and
+// zen-userChrome-overrides.css, only with legacy profile stylesheets on.
 user_pref("devtools.chrome.enabled", true);
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);

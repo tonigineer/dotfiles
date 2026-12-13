@@ -14,7 +14,7 @@ local HOME = os.getenv("HOME")
 local theme = {
     name = "Material-Black-Blueberry-LA",
     icon = { package = "win11-icon-theme-git", name = "Win11" },
-    -- Cursor options: Modern; Original + Amber; Classic: Ice
+    -- bibata-cursor-git also installs Bibata-Modern-Amber and Bibata-Modern-Classic.
     cursor = { package = "bibata-cursor-git", name = "Bibata-Modern-Ice", size = "24" },
     hyprcursor = { package = "bibata-cursor-git", name = "Bibata-Modern-Ice", size = "24" },
     font = { package = "otf-monaspace", name = "Monaspace Krypton Bold 10" },
@@ -34,13 +34,12 @@ local function write_file(path, content)
     end
     f:write(content .. "\n")
     f:close()
-    -- notify.info(string.format("Wrote to %s", path))
 end
 
 --- @param label string
 --- @param package string
 local function check_package(label, package)
-    if not package then return end -- unpackaged theme
+    if not package then return end -- a cursor preset without an XCursor theme (xpkg = nil)
     local handle = io.popen(string.format("paru -Qa | grep %s", package))
     if not handle then
         notify.error("Could not read output for check_package")
@@ -109,9 +108,10 @@ gtk-application-prefer-dark-theme = true]],
     gsettings_set("cursor-theme", t.cursor.name)
     gsettings_set("cursor-size", t.cursor.size)
     gsettings_set("font-name", t.font.name)
-    -- The side tonish shows, from the tonish.lua it writes while
-    -- theme.apps.hyprland is on, since tonish reloads Hyprland at every change
-    -- and a fixed value here would undo tonish's. prefer-dark without it.
+    -- Light or dark as tonish shows it, from the tonish.lua it writes while
+    -- theme.apps.hyprland is on: tonish sets color-scheme itself and reloads
+    -- Hyprland at every change, so a fixed value here would undo its own.
+    -- prefer-dark without tonish.lua.
     local has_tonish, tonish = pcall(require, "tonish")
     local light = has_tonish and type(tonish) == "table" and tonish.mode == "light"
     gsettings_set("color-scheme", light and "prefer-light" or "prefer-dark")
@@ -135,13 +135,11 @@ apply_theme(theme)
 
 -- Index 1 mirrors `theme.cursor`. xpkg = nil means no XCursor backend, so
 -- XWayland apps fall back to the default cursor.
--- -- stylua: ignore start
+-- stylua: ignore start
 local cursor_cycle = {
     { label = "Bibata",    cursor = "Bibata-Modern-Ice",        hyprcursor = "Bibata-Modern-Ice",        size = "24", xpkg = "bibata-cursor-git", hpkg = "bibata-cursor-git" },
     { label = "Rosé Pine", cursor = "rose-pine-hyprcursor",     hyprcursor = "rose-pine-hyprcursor",     size = "32", xpkg = nil,                 hpkg = "rose-pine-hyprcursor" },
     { label = "Sweet",     cursor = "Sweet-cursors-hyprcursor", hyprcursor = "Sweet-cursors-hyprcursor", size = "32", xpkg = nil,                 hpkg = "sweet-cursors-hyprcursor-git" },
-    -- { label = "Apple",     cursor = "macOS-hypr",               hyprcursor = "macOS-hypr",               size = "32", xpkg = nil,                 hpkg = "apple_hyprcursor" },
-    -- { label = "Nordzy",    cursor = "Nordzy-cursors",           hyprcursor = "Nordzy-hyprcursors",       size = "32", xpkg = "nordzy-cursors",    hpkg = "nordzy-hyprcursors" },
 }
 -- stylua: ignore end
 

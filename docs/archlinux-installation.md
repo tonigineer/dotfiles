@@ -1,21 +1,21 @@
 # Installation of Arch Linux
 
-Installing Arch Linux using the live system booted from an installation medium. More information are provided in the official [Installation guide](https://wiki.archlinux.org/title/installation_guide).
+Installing Arch Linux from the live system of an installation medium.
 
 > [!IMPORTANT]
-> It is highly recommended to refer to the official [Installation Guide](https://wiki.archlinux.org/title/installation_guide) and [General Recommendations](https://wiki.archlinux.org/title/General_recommendations).
+> Follow the official [Installation guide](https://wiki.archlinux.org/title/installation_guide) and [General recommendations](https://wiki.archlinux.org/title/General_recommendations) alongside these notes.
 
 ## Prerequisites
 
-Change font size if needed with
+Set a larger console font if needed:
 
 ```bash
 setfont ter-132n
 ```
 
-Check connection with `ping` and use `iwctl` when not already connected to the internet.
+Check the connection with `ping`, and connect with `iwctl` where there is none:
 
-```
+```text
 root@archiso ~ # iwctl
 
 # for example
@@ -25,18 +25,17 @@ station wlan0 connect <Network Name>
 exit
 ```
 
-Update packages and [Arch Linux](https://archlinux.org/) PGP keyring with
+Refresh the package databases and update the [Arch Linux](https://archlinux.org/) PGP keyring:
 
 ```bash
-pacman -Sy
 pacman -Sy archlinux-keyring
 ```
 
-## Partitioning disc
+## Partitioning the disk
 
-Use `lsblk` to list all drives and their partitions. Use `lsblk -f` to also show UUID's if needded.
+`lsblk` lists the drives and their partitions, and `lsblk -f` adds their UUIDs.
 
-```
+```text
 root@archiso ~ # lsblk
 NAME MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
 loop0    7:0  0 788.9M  1 loop /run/archiso/bootmnt
@@ -46,26 +45,26 @@ vda    254:0  0    20G  0 disk
 root@archiso ~ # cfdisk /dev/vda
 ```
 
-Use `cfdisk` to partition drives. Partition for `/boot` must be of type *EFI System* and partition for `/` must be of type *Linux filesystem*. A boot partition with about 800MB is sufficient.
+Partition the drive with `cfdisk`: the partition for `/boot` of type *EFI System*, and the one for `/` of type *Linux filesystem*. About 800 MB is enough for the boot partition.
 
-Format the drives according to their purpose:
+Format the partitions:
 
 ```bash
 mkfs.fat -F32 /dev/vda1  # boot partition
 mkfs.ext4 /dev/vda2
 ```
 
-After partitioning, mount drives with:
+Mount them:
 
-```bash 
+```bash
 mount /dev/vda2 /mnt
 mkdir /mnt/boot
 mount /dev/vda1 /mnt/boot
 ```
 
-The result should look as follows:
+The result looks as follows:
 
-```
+```text
 root@archiso ~ # lsblk
 NAME MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
 loop0    7:0  0 788.9M  1 loop /run/archiso/bootmnt
@@ -76,32 +75,30 @@ vda    254:0  0    20G  0 disk
 ```
 
 > [!TIP]
-> Using a partition for `home` and `swap` should be considered, [Arch Linux Wiki](https://wiki.archlinux.org/title/Partitioning#/home).
+> Consider partitions for `/home` and swap as well; see [Partitioning](https://wiki.archlinux.org/title/Partitioning#/home) on the ArchWiki.
 
-## Pacstrap Arch/Filesystem
+## Installing the base system
 
-Install kernel and other stuff:
+Install the kernel, the firmware and the tools the next steps use:
 
 ```bash
 pacstrap -i /mnt base base-devel linux linux-headers linux-firmware vim git sudo networkmanager
 ```
 
-Now generate `fstab` for current partition configuration:
+Generate the `fstab` from the mounted partitions, and check it:
 
 ```bash
 genfstab -U /mnt >> /mnt/etc/fstab
-
-# check if needed
 cat /mnt/etc/fstab
 ```
 
-## Chroot into Arch
+## Chrooting into the new system
 
 ```bash
 arch-chroot /mnt
 ```
 
-Create `root password` and `user` with privilegdes.
+Set the root password, and create a user in the `wheel` group:
 
 ```bash
 passwd
@@ -110,19 +107,14 @@ useradd -m -g users -G wheel,storage,power,video,audio -s /bin/bash toni
 passwd toni
 ```
 
-Uncomment `%wheel ALL=(ALL:ALL) ALL` group with
+Let the `wheel` group use `sudo` by uncommenting `%wheel ALL=(ALL:ALL) ALL` in `visudo`, then check the user:
 
 ```bash
 export EDITOR=vim; visudo
-
-# check if needed
 su - toni
 ```
 
-> [!TIP]
-> `bash <(curl -Ls https://raw.githubusercontent.com/tonigineer/dotfiles/main/scripts/arch_init.sh)`
-
-Set timezone and locale.
+Set the time zone and the locale:
 
 ```bash
 ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
@@ -133,7 +125,7 @@ locale-gen
 echo "LANG=en_US.UTF-8" > /etc/locale.conf
 ```
 
-Set hostname and hosts.
+Set the hostname and the hosts:
 
 ```bash
 echo "Z790E" > /etc/hostname
@@ -143,27 +135,24 @@ echo "
 127.0.0.1 Z790E.localadmin Z790E" >> /etc/hosts
 ```
 
-## Install Grub
+## Installing GRUB
 
-> [!TIP]
-> `bash <(curl -Ls https://raw.githubusercontent.com/tonigineer/dotfiles/main/scripts/arch_grub.sh)`
-
-Install packages and grub:
+Install GRUB and the tools it uses, then install it to the EFI system partition and write its config:
 
 ```bash
 pacman -S grub efibootmgr dosfstools mtools os-prober
 
 grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --removable
-grub-mkconfig -o /boot/grub/grub.cfg 
+grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-## Finalize
+## Finishing
 
-Enabel services:
+Enable the services:
 
 ```bash
 systemctl enable NetworkManager
-# bluetooth if already install 
+# and bluetooth, if bluez is installed
 ```
 
-Exit with `exit`, umount all drives with `umount -lR /mnt` and `reboot`.
+Leave the chroot with `exit`, unmount the partitions with `umount -lR /mnt`, and `reboot`.

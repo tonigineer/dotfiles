@@ -1,15 +1,16 @@
 /*
- * GTK3 Stylesheet
- * Colours from noctalia.css, the last scheme Noctalia rendered
+ * GTK 3 stylesheet. Its named colours come from the imports at the end, where
+ * tonish appends its own: tonish.css, which tonish rewrites at every change of
+ * its scheme, wins over noctalia.css, the last scheme Noctalia rendered.
  */
 
-/* ── Window & General ── */
+/* ── Window & general ────────────────────────────────────────────────────── */
 window {
     background-color: @window_bg_color;
     color: @window_fg_color;
 }
 
-/* ── Sidebar ── */
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
 .sidebar,
 .sidebar .view,
 placessidebar,
@@ -46,19 +47,16 @@ placessidebar label.sidebar-label {
     font-size: 0.85em;
 }
 
-/* Sidebar separator between sections */
 placessidebar separator {
     background-color: alpha(@sidebar_fg_color, 0.1);
     margin: 4px 8px;
 }
 
-/* Sidebar border against main view */
 .sidebar,
 placessidebar {
     border-right: 1px solid alpha(@window_fg_color, 0.06);
 }
 
-/* Sidebar icons — use regular (full-color) icon style from theme */
 placessidebar row image,
 placessidebar row .sidebar-icon,
 .sidebar image {
@@ -70,7 +68,6 @@ placessidebar row:selected .sidebar-icon {
     -gtk-icon-style: regular;
 }
 
-/* Toolbar / headerbar icons — keep symbolic, use accent */
 headerbar image,
 headerbar button image,
 toolbar image,
@@ -85,7 +82,7 @@ toolbar button:hover image {
     color: @accent_color;
 }
 
-/* ── Main View ── */
+/* ── Main view ───────────────────────────────────────────────────────────── */
 .view,
 iconview,
 treeview.view {
@@ -109,14 +106,13 @@ treeview.view row:nth-child(even) {
     background-color: alpha(@card_bg_color, 0.4);
 }
 
-/* Rubber-band selection */
 .rubberband,
 rubberband {
     border: 1px solid alpha(@accent_bg_color, 0.6);
     background-color: alpha(@accent_bg_color, 0.2);
 }
 
-/* ── Headerbar ── */
+/* ── Headerbar ───────────────────────────────────────────────────────────── */
 headerbar {
     background-color: @headerbar_bg_color;
     color: @headerbar_fg_color;
@@ -127,7 +123,7 @@ headerbar:backdrop {
     background-color: @headerbar_backdrop_color;
 }
 
-/* ── Window Controls (close, minimize, maximize) ── */
+/* ── Window controls (close, minimize, maximize) ─────────────────────────── */
 headerbar button.titlebutton,
 windowcontrols button {
     color: @headerbar_fg_color;
@@ -162,7 +158,7 @@ windowcontrols button:backdrop {
     background-color: alpha(@headerbar_fg_color, 0.05);
 }
 
-/* ── Toolbar / Pathbar ── */
+/* ── Toolbar / pathbar ───────────────────────────────────────────────────── */
 toolbar,
 .toolbar,
 .path-bar,
@@ -192,7 +188,7 @@ toolbar button:checked,
     background-color: alpha(@accent_bg_color, 0.25);
 }
 
-/* ── Entries ── */
+/* ── Entries ─────────────────────────────────────────────────────────────── */
 entry {
     background-color: @card_bg_color;
     color: @card_fg_color;
@@ -231,7 +227,7 @@ entry selection {
     background-color: alpha(@accent_bg_color, 0.25);
 }
 
-/* ── Statusbar ── */
+/* ── Statusbar ───────────────────────────────────────────────────────────── */
 statusbar,
 .statusbar {
     background-color: @window_bg_color;
@@ -239,7 +235,7 @@ statusbar,
     border-top: 1px solid alpha(@window_fg_color, 0.08);
 }
 
-/* ── Menus & Popovers ── */
+/* ── Menus & popovers ────────────────────────────────────────────────────── */
 menu,
 .menu,
 .context-menu {
@@ -281,7 +277,7 @@ popover.background {
     border-radius: 8px;
 }
 
-/* ── Scrollbars ── */
+/* ── Scrollbars ──────────────────────────────────────────────────────────── */
 scrollbar slider {
     background-color: alpha(@accent_color, 0.35);
     border-radius: 999px;
@@ -301,7 +297,7 @@ scrollbar trough {
     background-color: transparent;
 }
 
-/* ── Pane Separator ── */
+/* ── Pane separator ──────────────────────────────────────────────────────── */
 paned > separator {
     background-color: alpha(@window_fg_color, 0.06);
     min-width: 1px;
@@ -312,7 +308,7 @@ paned > separator:hover {
     background-color: alpha(@accent_color, 0.3);
 }
 
-/* ── Tooltips ── */
+/* ── Tooltips ────────────────────────────────────────────────────────────── */
 tooltip,
 tooltip.background {
     background-color: @popover_bg_color;
@@ -321,7 +317,7 @@ tooltip.background {
     border-radius: 6px;
 }
 
-/* ── Buttons ── */
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
 button {
     background-color: alpha(@accent_bg_color, 0.12);
     color: @window_fg_color;
@@ -360,14 +356,14 @@ button.destructive-action:hover {
     background-color: shade(@destructive_bg_color, 1.1);
 }
 
-/* ── Dialogs ── */
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
 dialog,
 messagedialog {
     background-color: @dialog_bg_color;
     color: @dialog_fg_color;
 }
 
-/* ── Notebooks / Tabs ── */
+/* ── Notebooks / tabs ────────────────────────────────────────────────────── */
 notebook header {
     background-color: @window_bg_color;
     border-color: alpha(@window_fg_color, 0.08);
@@ -389,7 +385,7 @@ notebook header tab:hover {
     background-color: alpha(@accent_bg_color, 0.1);
 }
 
-/* ── Progress Bar ── */
+/* ── Progress bar ────────────────────────────────────────────────────────── */
 progressbar trough {
     background-color: alpha(@card_bg_color, 0.8);
     border-radius: 999px;
@@ -400,7 +396,7 @@ progressbar progress {
     border-radius: 999px;
 }
 
-/* ── Unfocused / Backdrop ── */
+/* ── Unfocused / backdrop ────────────────────────────────────────────────── */
 window:backdrop {
     background-color: @theme_unfocused_bg_color;
     color: @theme_unfocused_fg_color;
@@ -417,7 +413,7 @@ treeview.view:backdrop {
     color: @theme_unfocused_selected_fg_color;
 }
 
-/* ── Thumbnails ── */
+/* ── Thumbnails ──────────────────────────────────────────────────────────── */
 .thumbnail {
     border: 1px solid alpha(@accent_color, 0.15);
     border-radius: 4px;

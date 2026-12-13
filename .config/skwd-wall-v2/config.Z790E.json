@@ -34,7 +34,7 @@
       "hexStageY": 0.0,
       "hexStagger": 50.0,
       "hexTwist": 0.0,
-      "lastAppliedKey": "static:Wallhaven/anime-girl-neon-room.jpg",
+      "lastAppliedKey": "static:Wallhaven/pokemon-handheld-console.jpg",
       "lastBrowsePosition": {
         "anchor": "static:dota-lina-doom-bringer.jpg",
         "camera": 1944.0,
@@ -427,10 +427,11 @@
     "livePreview": true
   },
   "theme": {
-    "authority": "noctalia",
+    "authority": "skwd",
+    "engine": "skwd-iris",
     "noctaliaPureBlack": false,
     "noctaliaScheme": "muted",
-    "policy": "off",
+    "policy": "wallpaper",
     "targets": [
       "noctalia"
     ]

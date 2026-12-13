@@ -10,4 +10,3 @@
 
 # Launch Hyprland automatically when logging in on tty1.
 # [[ $(tty) == /dev/tty1 && -z $DISPLAY ]] && exec ~/.local/bin/hyprland
-

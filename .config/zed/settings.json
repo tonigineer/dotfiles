@@ -153,9 +153,9 @@
   },
   "theme": {
     "dark": "Vague",
-    "light": "Noctalia Light Transparent",
+    "light": "tonish",
     // Set here: Noctalia switched it with its theme mode until it was removed.
-    "mode": "dark",
+    "mode": "light",
   },
   "title_bar": {
     "show_menus": false,

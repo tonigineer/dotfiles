@@ -1,3 +1,4 @@
+# Reference: https://yazi-rs.github.io/docs/configuration/yazi
 
 [mgr]
 ratio          = [ 1, 3, 3 ]
@@ -16,48 +17,45 @@ title_format   = "Yazi: {cwd}"
 [preview]
 wrap            = "no"
 tab_size        = 2
-max_width       = 600
-max_height      = 900
+# Sized to fill the preview pane of a half-screen kitty on Z790E (about 800 px at 2x)
+# and of a full-screen one on X13GEN5. The scaled copies are cached in /tmp, which
+# is RAM: 44 to 159 KB per 4K wallpaper at this size, 17 to 64 KB at yazi's 600 x 900.
+max_width       = 1000
+max_height      = 1500
 cache_dir       = ""
 image_delay     = 30
 image_filter    = "triangle"
 image_quality   = 75
-sixel_fraction  = 15
 ueberzug_scale  = 1
 ueberzug_offset = [ 0, 0, 0, 0 ]
 
 [opener]
 edit = [
-	{ run = '${EDITOR:-nvim} "$@"', desc = "$EDITOR", block = true, for = "unix" },
-	{ run = 'code %*',    orphan = true, desc = "code",           for = "windows" },
-	{ run = 'code -w %*', block = true,  desc = "code (block)",   for = "windows" },
+	{ run = '${EDITOR:-nvim} %s', desc = "$EDITOR", block = true },
 ]
 open = [
-	{ run = 'xdg-open "$1"', orphan = true, desc = "Open", for = "linux" },
-	{ run = 'open "$@"',                    desc = "Open", for = "macos" },
-	{ run = 'start "" "%1"', orphan = true, desc = "Open", for = "windows" },
-	{ run = 'termux-open "$1"',             desc = "Open", for = "android" },
+	{ run = 'xdg-open %s1', orphan = true, desc = "Open" },
 ]
 reveal = [
-	{ run = 'xdg-open "$(dirname "$1")"',           desc = "Reveal", for = "linux" },
-	{ run = 'open -R "$1"',                         desc = "Reveal", for = "macos" },
-	{ run = 'explorer /select,"%1"', orphan = true, desc = "Reveal", for = "windows" },
-	{ run = 'termux-open "$(dirname "$1")"',        desc = "Reveal", for = "android" },
-	{ run = '''clear; exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+	{ run = 'xdg-open %d1', desc = "Reveal" },
+	{ run = '''clear; exiftool %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF" },
 ]
 extract = [
-	{ run = 'ya pub extract --list "$@"', desc = "Extract here", for = "unix" },
-	{ run = 'ya pub extract --list %*',   desc = "Extract here", for = "windows" },
+	{ run = 'ya pub extract --list %s', desc = "Extract here" },
 ]
 play = [
-	{ run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
-	{ run = 'mpv --force-window %*', orphan = true, for = "windows" },
-	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+	# First, so that o and Enter play inside kitty; the window stays in Shift+O's menu.
+	# Shared memory is much faster than sending every frame as escape codes, and
+	# mpv's manual advises the sw-fast profile for its kitty output.
+	{ run = 'mpv --vo=kitty --vo-kitty-use-shm=yes --profile=sw-fast --really-quiet %s', block = true, desc = "Play in terminal" },
+	{ run = 'mpv --force-window %s', orphan = true, desc = "Play in a window" },
+	# ffprobe ships with ffmpeg, which mpv needs anyway; mediainfo isn't installed.
+	{ run = '''clear; ffprobe -hide_banner %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show media info" },
 ]
 
 [open]
 rules = [
-	{ mime = "inode/directory", use = [ "edit", "open", "reveal" ] },
+	{ mime = "folder/*", use = [ "edit", "open", "reveal" ] },
 	{ mime = "text/*", use = [ "edit", "reveal" ] },
 	{ mime = "image/*", use = [ "open", "reveal" ] },
 	{ mime = "{audio,video}/*", use = [ "play", "reveal" ] },
@@ -76,10 +74,12 @@ image_bound      = [ 0, 0 ]
 suppress_preload = false
 
 [plugin]
+prepend_previewers = [
+	{ mime = "image/gif", run = "gif-play" },
+]
 prepend_fetchers = [
-	{ id = "mime", url = "*", run = "mime", prio = "high", group = "mime" },
-	{ id = "git", url = "*", run = "git", group = "git" },
-	{ id = "git", url = "*/", run = "git", group = "git" },
+	{ url = "*",  run = "git", group = "git" },
+	{ url = "*/", run = "git", group = "git" },
 ]
 [input]
 cursor_blink = false

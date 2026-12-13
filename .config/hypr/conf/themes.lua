@@ -109,7 +109,12 @@ gtk-application-prefer-dark-theme = true]],
     gsettings_set("cursor-theme", t.cursor.name)
     gsettings_set("cursor-size", t.cursor.size)
     gsettings_set("font-name", t.font.name)
-    gsettings_set("color-scheme", "prefer-dark")
+    -- The side tonish shows, from the tonish.lua it writes while
+    -- theme.apps.hyprland is on, since tonish reloads Hyprland at every change
+    -- and a fixed value here would undo tonish's. prefer-dark without it.
+    local has_tonish, tonish = pcall(require, "tonish")
+    local light = has_tonish and type(tonish) == "table" and tonish.mode == "light"
+    gsettings_set("color-scheme", light and "prefer-light" or "prefer-dark")
 
     hl.exec_cmd(string.format("hyprctl setcursor %s %s", t.hyprcursor.name, t.hyprcursor.size))
 

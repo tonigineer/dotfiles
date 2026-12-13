@@ -5,6 +5,11 @@
 .config/yazi/theme.toml
 .config/yazi/flavors/noctalia.yazi
 
+# Written by tonish from its colour scheme at every change of it
+.config/btop/themes/tonish.theme
+.config/hypr/tonish.lua
+.config/yazi/flavors/tonish.yazi
+
 # Managed by yazi (ya pkg)
 .config/yazi/plugins
 .config/yazi/package.toml

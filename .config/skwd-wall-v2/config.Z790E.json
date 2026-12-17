@@ -35,7 +35,7 @@
       "hexStageY": 0.0,
       "hexStagger": 50.0,
       "hexTwist": 0.0,
-      "lastAppliedKey": "static:Wallhaven/sci-fi-city-canyon.jpg",
+      "lastAppliedKey": "static:Wallhaven/anime-girl-neon-room.jpg",
       "lastBrowsePosition": {
         "anchor": "static:dota-lina-doom-bringer.jpg",
         "camera": 1944.0,
@@ -842,10 +842,9 @@
     "noctaliaPureBlack": false,
     "noctaliaScheme": "muted",
     "policy": "wallpaper",
-    "scheme": "monochrome",
-    "targets": [
-      "noctalia"
-    ],
+    "scheme": "fidelity",
+    "style": "natural",
+    "targets": [],
     "wallpaperProfiles": [
       {
         "key": "static:Wallhaven/1zq4gsn160zh1.jpeg"

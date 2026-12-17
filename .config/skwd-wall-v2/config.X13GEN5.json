@@ -199,9 +199,7 @@
     "noctaliaPureBlack": false,
     "noctaliaScheme": "muted",
     "policy": "wallpaper",
-    "targets": [
-      "noctalia"
-    ]
+    "targets": []
   },
   "transition": {
     "durationMs": 1000,

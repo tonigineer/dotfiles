@@ -26,7 +26,13 @@ for p in sys.stdin.read().split("\0"):
 sys.exit(bad)' || fail=1
 
 # shellcheck isn't installed, so scripts only get bash's own syntax check.
-git ls-files -z '*.sh' | xargs -0 -n1 bash -n || fail=1
+# A script deleted in the tree is still in the index until the commit.
+while IFS= read -r -d '' f; do
+    [ -e "$f" ] || continue
+    bash -n "$f" || fail=1
+done < <(git ls-files -z '*.sh')
+
+bash tests/run.sh || fail=1
 
 Hyprland --verify-config 2>&1 | grep -qx 'config ok' || {
     Hyprland --verify-config

@@ -27,8 +27,10 @@ hl.on("window.pin", function(win)
     local mon = win.monitor
     if not mon then return end
 
-    local mw = mon.size and mon.size.x or 1920
-    local mh = mon.size and mon.size.y or 1080
+    -- In logical pixels, as window sizes are: width and height are the
+    -- mode's, and a monitor has no size field to read them from.
+    local mw = mon.width / mon.scale
+    local mh = mon.height / mon.scale
     local limit_w = math.floor(mw * 0.25)
     local limit_h = math.floor(mh * 0.25)
 
@@ -341,7 +343,7 @@ hl.window_rule({
     size = { "monitor_w * 0.25", "monitor_h * 0.25" },
     keep_aspect_ratio = true,
     border_size = 2,
-    move = { "monitor_w - (monitor_w * 0.3) + 80", "45" },
+    move = { "monitor_w - (monitor_w * 0.25) - 16", "45" },
 })
 
 -------------------------------------------------------

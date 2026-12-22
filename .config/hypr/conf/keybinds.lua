@@ -5,6 +5,7 @@
 --
 
 local notify = require("conf.notify")
+local sh = require("conf.shell")
 local vanity = require("conf.vanity")
 local workspaces = require("conf.workspaces")
 local themes = require("conf.themes")
@@ -23,6 +24,13 @@ local RESIZE_STEP = 50
 local ZOOM_IN = 1.1
 local ZOOM_OUT = 0.9
 local BLANK_DELAY_MS = 1000
+-- A pinned window's share of the monitor and its distance from the right
+-- edge. The "pinned" rule and the window.pin handler in conf/windowrules.lua
+-- use the same two numbers.
+local PIN_FRACTION = 0.25
+local PIN_MARGIN = 16
+-- Longer than yt-dlp takes to resolve a slow stream before mpv opens its window.
+local SPAWN_PIN_TIMEOUT_MS = 30000
 
 -------------------------------------------------------
 -- Helpers
@@ -114,7 +122,7 @@ local function smart_pin()
         hl.dispatch(hl.dsp.window.float())
     end
 
-    local width, height = fractional_monitor_size(0.3)
+    local width, height = fractional_monitor_size(PIN_FRACTION)
 
     local mon = hl.get_active_monitor()
     if not mon then return end
@@ -122,7 +130,7 @@ local function smart_pin()
     hl.dispatch(hl.dsp.window.resize({ x = width, y = height, exact = true }))
     hl.dispatch(hl.dsp.window.pin())
 
-    local x_offset = (mon.width / mon.scale) - width + 80
+    local x_offset = (mon.width / mon.scale) - width - PIN_MARGIN
     local y_offset = 45
     -- mon.x keeps the window on the current monitor
     hl.dispatch(hl.dsp.window.move({ x = mon.x + x_offset, y = y_offset }))
@@ -250,12 +258,25 @@ hl.bind("SUPER + D", function() require("conf.wallpaper").toggle_desktop() end,
 local function spawn_and_pin(cmd, match)
     -- TODO: breaks with a fullscreen app on the active monitor
     local handler
+    local waiting = true
+    local function stop_waiting()
+        if not waiting then return end
+        waiting = false
+        handler:remove()
+    end
+
     handler = hl.on("window.open", function(win)
         if match.class and not win.class:find(match.class) then return end
         if match.title and not win.title:find(match.title) then return end
+        stop_waiting()
+        -- smart_pin acts on the active window, which a window that has just
+        -- opened isn't always.
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address }))
         smart_pin()
-        handler:remove()
     end)
+    -- A program that opens no window, such as mpv on a dead stream, would
+    -- otherwise leave the listener to pin the next window that matches.
+    hl.timer(stop_waiting, { timeout = SPAWN_PIN_TIMEOUT_MS, type = "oneshot" })
     hl.dispatch(hl.dsp.exec_cmd(cmd))
 end
 
@@ -281,7 +302,8 @@ local function youtube_to_mpv()
 
     notify.success("Casting YouTube to MPV")
     spawn_and_pin(
-        'mpv --script=~~/firefox-handover.lua "' .. url .. '"',
+        -- The URL is the page's own text: in double quotes the shell would run a $(…) in it.
+        "mpv --script=~~/firefox-handover.lua " .. sh.quote(url),
         { class = "mpv" }
     )
 end
@@ -346,8 +368,6 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -z -o " .. SCREENSH
     { desc = "Screenshot active window" })
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z -o " .. SCREENSHOT_DIR),
     { desc = "Screenshot region" })
-hl.bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/capture.sh"),
-    { desc = "Screen capture / record" })
 
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"), { desc = "Pick color to clipboard" })
 

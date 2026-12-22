@@ -48,12 +48,22 @@ fi
 
 # Fullscreen wttr.in viewer; press any key to exit.
 weather() {
-    hyprctl dispatch fullscreen 1
+    # hyprctl dispatch takes a Lua dispatcher under the Lua config. The stubs
+    # don't type its arguments: Hyprland's own error names the modes, as
+    # "expected fullscreen/maximized".
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "set" })' >/dev/null
     clear
     curl -s wttr.in
     echo
-    read -n1 -s -r -p 'Press any key to exit...'
+    printf 'Press any key to exit...'
+    # One silent key is -k1 in zsh and -n1 in bash, and each rejects the other's.
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        read -r -s -k1
+    else
+        read -r -s -n1
+    fi
     echo
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })' >/dev/null
 }
 
 # Extract most common archive formats based on file extension.

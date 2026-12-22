@@ -8,7 +8,7 @@ Where craft's twelve principles show in this repo's configuration.
 4. **Correct first, fast second.** Mostly not applicable: there is little code that runs hot. `conf/dvdbounce.lua` and the scripts in `.config/hypr/scripts/` are the exceptions.
 5. **Nothing costs anything at rest.** Hyprland's Lua callbacks run on events and binds; nothing polls. A new timer in `conf/` needs a reason.
 6. **Degrade, don't die.** An unknown host falls back to `conf/hosts/default.lua` with a warning, rather than failing. A program missing from the machine must not stop Hyprland's config from loading.
-7. **Testable without the world.** Mostly not applicable: there are no tests. `check` parses every file and runs `Hyprland --verify-config`; the rest is tried live by the user.
+7. **Testable without the world.** `tests/keybinds.lua` runs the key bindings and the window rules against a stand-in for Hyprland's `hl`, in a temporary HOME. `check` runs it, parses every file and runs `Hyprland --verify-config`; the rest is tried live by the user.
 8. **Facts from their sources.** Hyprland's API from `/usr/share/hypr/stubs`, yazi's and skwd-wall's from their source at the installed version. A setting that works around a program says which, as the yazi and skwd-wall commits do.
 9. **The user's own setup.** This repo is the user's setup: what tonish and skwd-wall write stays theirs (`.gitignore`).
 10. **Names and words.** Programs are named as their owners spell them; prose is British English.
@@ -17,5 +17,5 @@ Where craft's twelve principles show in this repo's configuration.
 
 ## This repo's own
 
-- **The tree is live.** Every file is symlinked into the home directory, so an edit applies at the next reload; `check` runs before anything is committed.
+- **The tree is live.** Its files are symlinked into the home directory, as the profile's **Layers** slot lists, so an edit applies at the next reload; `check` runs before anything is committed.
 - **Per host, not per branch.** Differences between machines go into the host files, never into branches.

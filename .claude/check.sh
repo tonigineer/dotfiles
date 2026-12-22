@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The repo's check: every tracked config file parses, and Hyprland accepts its
-# config. Hyprland reads ~/.config/hypr, which is a symlink into this tree.
+# The repo's check: every tracked config file parses, the tests pass, and
+# Hyprland accepts its config. Hyprland reads ~/.config/hypr, which is a symlink
+# into this tree.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0

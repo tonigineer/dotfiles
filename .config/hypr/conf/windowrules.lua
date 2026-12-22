@@ -27,8 +27,9 @@ hl.on("window.pin", function(win)
     local mon = win.monitor
     if not mon then return end
 
-    -- In logical pixels, as window sizes are: width and height are the
-    -- mode's, and a monitor has no size field to read them from.
+    -- In logical pixels, as window sizes are: a monitor's width and height
+    -- are its mode's, and so is its size, a table of width and height without
+    -- the x and y of a window's size.
     local mw = mon.width / mon.scale
     local mh = mon.height / mon.scale
     local limit_w = math.floor(mw * 0.25)
@@ -334,6 +335,9 @@ hl.window_rule({
     tag = "+pinned",
 })
 
+-- The size and the place SUPER + P gives a window, from PIN_FRACTION and
+-- PIN_MARGIN in conf/keybinds.lua. A rule's expressions cannot read them, so
+-- tests/keybinds.lua holds the two together.
 hl.window_rule({
     match = {
         tag = "pinned",

@@ -55,6 +55,12 @@ The complete list is in [`conf/keybinds.lua`](./.config/hypr/conf/keybinds.lua).
 - <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>L</kbd>: Lock screen
 - <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Q</kbd>: Power menu
 
+## Tests
+
+`bash tests/run.sh` runs the tests of the key bindings and the window rules.
+They load the configuration against a stand-in for Hyprland, in a temporary
+home directory, so they need Lua and no running Hyprland.
+
 ## Install notes
 
 - [Installing Arch Linux](./docs/archlinux-installation.md)

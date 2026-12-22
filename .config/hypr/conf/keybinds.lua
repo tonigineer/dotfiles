@@ -25,8 +25,8 @@ local ZOOM_IN = 1.1
 local ZOOM_OUT = 0.9
 local BLANK_DELAY_MS = 1000
 -- A pinned window's share of the monitor and its distance from the right
--- edge. The "pinned" rule and the window.pin handler in conf/windowrules.lua
--- use the same two numbers.
+-- edge. conf/windowrules.lua repeats them as literals: both in the rule on the
+-- "pinned" tag, and the share in its window.pin handler.
 local PIN_FRACTION = 0.25
 local PIN_MARGIN = 16
 -- Longer than yt-dlp takes to resolve a slow stream before mpv opens its window.

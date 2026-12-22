@@ -17,7 +17,7 @@ attribution = "none"
 
 ## Layers
 
-Configuration rather than code, one folder per program, deployed by symlink: `~/.config/<program>` points into `.config/<program>`, and `~/.bashrc`, `~/.aliases` and `~/.vimrc` point at the files at the root. A change in the tree is live at once.
+Configuration rather than code, one folder per program, deployed by symlink. For btop, fastfetch, hypr, kitty, mpv and yazi, `~/.config/<program>` points into `.config/<program>`. gtk-3.0, skwd-wall-v2, spicetify and zed keep a folder of their own there, with single files or subfolders linked into the tree. sddm, vesktop and zen have no link in `~/.config` (as found on X13GEN5). `~/.bashrc`, `~/.aliases` and `~/.vimrc` point at the files at the root. A change to a linked file is live at once.
 
 Hyprland's config is the one with layers of its own: `.config/hypr/hyprland.lua` requires the modules in `.config/hypr/conf/`. `conf/host.lua` and `conf/hostfiles.lua` pick the per-host files in `conf/hosts/` from `/etc/hostname`, and everything else reads the host through them. `.config/hypr/tonish.lua` is written by tonish, the desktop shell, which lives in its own repo; the config reads it and never writes it. A change goes through the program's own folder first, then `hyprland.lua` or `conf/keybinds.lua` where Hyprland starts or binds it.
 
@@ -47,7 +47,7 @@ Hyprland's config is the one with layers of its own: `.config/hypr/hyprland.lua`
 
 ## Tests
 
-None: the repo has no tests. `check` parses every tracked Lua, JSON (Zed's JSONC files left out), TOML and shell file, and runs `Hyprland --verify-config`.
+`tests/keybinds.lua` loads `conf/keybinds.lua` and `conf/windowrules.lua` against a stand-in for Hyprland's `hl` and checks what the bindings, the rules and the handlers dispatch. `bash tests/run.sh` runs it in a temporary HOME, without Hyprland. `check` parses every tracked Lua, JSON (Zed's JSONC files left out), TOML and shell file, runs `tests/run.sh`, and runs `Hyprland --verify-config`.
 
 ## Look
 
@@ -71,4 +71,4 @@ The tree is the live configuration: an edit applies to the running desktop on th
 
 ## Budget
 
-`check` takes about 1 s. A plan of a few milestones finishes in minutes; there is no test suite to write.
+`check` takes under 1 s, the tests included. A plan of a few milestones finishes in minutes; a test for a binding, a rule or a handler is one more `test(...)` in `tests/keybinds.lua`.

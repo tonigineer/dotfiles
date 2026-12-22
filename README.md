@@ -22,6 +22,7 @@ https://github.com/user-attachments/assets/7b247a8c-477b-4e10-9877-bc6708d388e6
 - **Shell:** tonish, built separately and not part of this repository
 - **Wallpaper:** [skwd-wall](https://github.com/liixini/skwd-wall)
 - **Greeter / lock screen:** [SDDM](https://github.com/sddm/sddm) with [qylock](https://github.com/Darkkal44/qylock)
+- **File manager:** [Luciole](https://github.com/noctalia-dev/luciole)
 - **Terminal:** [kitty](https://sw.kovidgoyal.net/kitty/) with [yazi](https://github.com/sxyazi/yazi), which plays videos inside kitty and [GIFs in its preview](./.config/yazi/plugins/gif-play.yazi/main.lua)
 - **System info:** [btop](https://github.com/aristocratos/btop), [fastfetch](https://github.com/fastfetch-cli/fastfetch)
 - **Editors:** [Zed](https://zed.dev/), [Vim](https://www.vim.org/)

@@ -234,7 +234,7 @@ end, { desc = "Move active workspace to other monitor" })
 -------------------------------------------------------
 
 hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty"), { desc = "Launch terminal (kitty)" })
-hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar ~"), { desc = "Launch file manager (thunar)" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("luciole ~"), { desc = "Launch file manager (luciole)" })
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("kitty -e yazi ~"), { desc = "Launch file manager (yazi)" })
 hl.bind("SUPER + SHIFT + W", function() require("conf.wallpaper").open() end,
     { desc = "Launch wallpaper tool (skwd-wall-v2), wallpaper-only view" })

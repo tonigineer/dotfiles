@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# ~/.aliases -- aliases and small helpers, sourced from ~/.bashrc.
+# ~/.aliases -- aliases and small helpers, sourced from ~/.bashrc and ~/.zshrc.
 
-# ——— Defaults —————————————————————————————————————————————————————————————————
+# ── Defaults ──────────────────────────────────────────────────────────────────
 
 alias grep='grep --color=auto'
 alias mkdir='mkdir -p'
 
-# ——— Listing (eza) ————————————————————————————————————————————————————————————
+# ── Listing (eza) ─────────────────────────────────────────────────────────────
 
 if command -v eza &>/dev/null; then
     alias ls='eza --grid --color=auto --icons'
@@ -17,7 +17,7 @@ if command -v eza &>/dev/null; then
     alias llt='eza -la --icons --no-user --group-directories-first --time-style long-iso -T -L4'
 fi
 
-# ——— Editors ——————————————————————————————————————————————————————————————————
+# ── Editors ───────────────────────────────────────────────────────────────────
 
 if command -v nvim &>/dev/null; then
     alias v='nvim'
@@ -25,7 +25,7 @@ fi
 
 alias memo='nvim ~/.memo.txt'
 
-# ——— Navigation ———————————————————————————————————————————————————————————————
+# ── Navigation ────────────────────────────────────────────────────────────────
 
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -33,7 +33,7 @@ alias .3='cd ../../..'
 alias .4='cd ../../../..'
 alias .5='cd ../../../../..'
 
-# ——— Extras ———————————————————————————————————————————————————————————————————
+# ── Extras ────────────────────────────────────────────────────────────────────
 
 command -v tty-clock &>/dev/null && alias clock='tty-clock -c -C 1'
 command -v cmatrix &>/dev/null && alias matrix='cmatrix -ab -C red'
@@ -44,19 +44,27 @@ if command -v figlet &>/dev/null && command -v lolcat &>/dev/null; then
     alias welcome="figlet 'Welcome back' | lolcat -p 0.5"
 fi
 
-# ——— Functions ————————————————————————————————————————————————————————————————
+# ── Functions ─────────────────────────────────────────────────────────────────
 
-# Fullscreen wttr.in viewer; press any key to exit.
 weather() {
-    hyprctl dispatch fullscreen 1
+    # hyprctl dispatch takes a Lua dispatcher under the Lua config. The stubs
+    # don't type its arguments: Hyprland's own error names the modes, as
+    # "expected fullscreen/maximized".
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "set" })' >/dev/null
     clear
     curl -s wttr.in
     echo
-    read -n1 -s -r -p 'Press any key to exit...'
+    printf 'Press any key to exit...'
+    # One silent key is -k1 in zsh and -n1 in bash, and each rejects the other's.
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        read -r -s -k1
+    else
+        read -r -s -n1
+    fi
     echo
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })' >/dev/null
 }
 
-# Extract most common archive formats based on file extension.
 extract() {
     if [[ ! -f $1 ]]; then
         echo "'$1' is not a valid file" >&2

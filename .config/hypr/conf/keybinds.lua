@@ -478,17 +478,15 @@ local shell_binds = {
     -- What it turns off is set in tonish: Settings › Power › Game Mode.
     { key = "SUPER + F1",                tonish = "gamemode toggle",
         desc = "Toggle game mode (Hyprland looks, power mode, NZXT, DND)" },
+    { key = "XF86MonBrightnessUp",       tonish = "brightness up",   locked = true, repeating = true,
+        desc = "Raise screen brightness" },
+    { key = "XF86MonBrightnessDown",     tonish = "brightness down", locked = true, repeating = true,
+        desc = "Lower screen brightness" },
 
     -- Keys waiting for a tonish message
     -- SUPER + SHIFT + W opens skwd-wall-v2 meanwhile.
     { key = "CTRL + ALT + W",            tonish = nil, desc = "Toggle wallpaper picker" },
     { key = "SUPER + BackSpace",         tonish = nil, desc = "Toggle keybind cheatsheet" },
-    -- Pass the focused monitor's name with the message: a shell's own
-    -- "current monitor" can go stale after an external is unplugged.
-    { key = "XF86MonBrightnessUp",       tonish = nil, locked = true, repeating = true,
-        desc = "Raise screen brightness" },
-    { key = "XF86MonBrightnessDown",     tonish = nil, locked = true, repeating = true,
-        desc = "Lower screen brightness" },
 
     -- tonish messages waiting for a key
     { key = nil, tonish = "notifications toggle", desc = "Toggle notification panel" },

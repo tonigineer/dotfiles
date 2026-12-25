@@ -1,0 +1,22 @@
+/*
+ * Loaded by zen.cfg at the browser's own level, for every document.
+ *
+ * Hyprland clips a popup to the rounding of its window, and a tooltip is a
+ * popup that fills its surface, so the clip cuts its corners off. The box is
+ * drawn inside a transparent border instead, wide enough that the clip of a
+ * rounding up to 28 misses it. Menus need none of this: they already keep a
+ * transparent margin for their shadow.
+ */
+
+@namespace xul url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+xul|tooltip {
+  appearance: none !important;
+  background-color: InfoBackground !important;
+  color: InfoText !important;
+  border: 7px solid transparent !important;
+  /* 12px outside leaves 5px on the visible box, inside the border. */
+  border-radius: 12px !important;
+  background-clip: padding-box !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent) !important;
+}

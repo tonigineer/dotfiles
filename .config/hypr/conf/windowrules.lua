@@ -291,18 +291,6 @@ hl.window_rule({
     size = "monitor_w*0.40 monitor_h*0.40",
 })
 
--- Zen: rounding above 5 cuts off tooltip corners.
-require("conf.vanity").on_gamemode_change(function(is_on)
-    local rounding = is_on and 0
-        or math.min(hl.get_config("decoration.rounding"), 5)
-
-    hl.window_rule({
-        name = "ZenBrowserRounding",
-        match = { class = "zen" },
-        rounding = rounding,
-    })
-end)
-
 -- Electron/Chromium cannot draw a translucent background, so the elegant
 -- profile fades the whole window instead, content included.
 local glass_rules = {}

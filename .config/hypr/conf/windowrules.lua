@@ -121,6 +121,7 @@ local workspace_rules = {
     { class = "^(?i)teamspeak-client$", workspace = "special:communication" },
     { class = "^(?i)Discord|Vesktop$", workspace = "special:communication", silent = true },
     { class = "^(?i)spotify$", workspace = "special:communication", silent = true },
+    { class = "^(?i)org\\.squidowl\\.halloy$", workspace = "special:communication", silent = true },
 }
 
 for _, rule in ipairs(workspace_rules) do

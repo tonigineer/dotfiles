@@ -68,19 +68,6 @@ home directory, so they need Lua and no running Hyprland.
 
 ## Earlier setups
 
-#### [Noctalia](https://github.com/noctalia-dev/noctalia-shell) v4 · October 2025
-
-<p align="center">
-  <img src="./assets/impressions/current-noctalia-dark.png" width="400"/>
-</p>
-
-#### [Caelestia](https://github.com/caelestia-dots/shell) · October 2025
-
-<p align="center">
-  <img src="./assets/impressions/current-caelestia-dark.png" width="400"/>
-  <img src="./assets/impressions/current-caelestia-light.png" width="400"/>
-</p>
-
 #### [eww](https://github.com/elkowar/eww) · October 2024
 
 <p align="center">

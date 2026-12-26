@@ -1,11 +1,8 @@
-# Written by Noctalia, removed on 2026-12-05, and in kitty's themes also by
-# Caelestia. tonish writes into some of them too: its scheme into kitty's
-# themes, its section into color.ini and its flavour's name into theme.toml.
-.config/btop/themes/noctalia.theme
+# Files tonish writes into: its scheme into kitty's themes, its section into
+# color.ini and its flavour's name into theme.toml.
 .config/kitty/themes
 .config/spicetify/Themes/Comfy/color.ini
 .config/yazi/theme.toml
-.config/yazi/flavors/noctalia.yazi
 
 # Written by tonish from its colour scheme at every change of it
 .config/btop/themes/tonish.theme

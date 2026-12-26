@@ -1,4 +1,4 @@
-/* Zen chrome fixes on top of Noctalia's theme; uses its variables, not literal colours. */
+/* Zen chrome fixes on top of tonish's theme; uses its variables, not literal colours. */
 
 /* Window close button: red instead of the inherited grey. */
 .titlebar-button.titlebar-close {
@@ -21,7 +21,7 @@
   background-color: var(--base) !important;
 }
 
-/* Compact-mode backdrop is hard-coded #131313 in dark mode; Noctalia misses it. */
+/* Compact-mode backdrop is hard-coded #131313 in dark mode; tonish's theme leaves it. */
 .zen-toolbar-background {
   background-color: var(--base) !important;
 }

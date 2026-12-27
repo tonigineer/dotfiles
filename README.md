@@ -40,6 +40,11 @@ warning at login.
 - **`X13GEN5`:** [monitors](./.config/hypr/conf/hosts/X13GEN5.lua), [skwd-wall](./.config/skwd-wall-v2/config.X13GEN5.json)
 - ***other*:** [default monitors](./.config/hypr/conf/hosts/default.lua), built-in skwd-wall defaults
 
+A host's file also holds what else differs on that machine. `X13GEN5` sets
+`print_key = false`, which leaves <kbd>Print</kbd> and <kbd>SHIFT</kbd> +
+<kbd>Print</kbd> unbound; <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>S</kbd>
+takes a screenshot of a region on every host.
+
 ## Key bindings
 
 The complete list is in [`conf/keybinds.lua`](./.config/hypr/conf/keybinds.lua).

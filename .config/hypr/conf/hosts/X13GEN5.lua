@@ -13,4 +13,7 @@ return {
             role     = "primary",
         },
     },
+    -- PrtSc sits between right Alt and right Ctrl on this keyboard, where it
+    -- is pressed by accident. SUPER + SHIFT + S still takes a screenshot.
+    print_key = false,
 }

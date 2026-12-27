@@ -1,6 +1,6 @@
 --
 -- conf/keybinds.lua
--- All keybinds, organized by function
+-- All keybinds, organised by function
 -- Reference: https://wiki.hypr.land/Configuring/Basics/Binds/
 --
 
@@ -363,7 +363,9 @@ hl.bind("CTRL + ALT + U",
 )
 
 -- Screenshots
--- A host leaves the key unbound with `print_key = false` in its profile.
+-- Compared with false, not tested for truth: only a host profile that sets
+-- `print_key = false` leaves the Print key unbound, and one without the field
+-- keeps it.
 if host_profile.print_key ~= false then
     hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active -z -o " .. SCREENSHOT_DIR),
         { desc = "Screenshot active monitor" })

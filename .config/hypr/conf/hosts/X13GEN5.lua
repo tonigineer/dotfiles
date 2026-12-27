@@ -16,4 +16,9 @@ return {
     -- PrtSc sits between right Alt and right Ctrl on this keyboard, where it
     -- is pressed by accident. SUPER + SHIFT + S still takes a screenshot.
     print_key = false,
+    -- The default of 8 is too small to read on a 13-inch panel at scale 1.25.
+    notification_font_size = 16,
+    -- Intel graphics only, so conf/nvidia.lua neither looks for an Nvidia GPU
+    -- nor warns at every start that there is none.
+    nvidia = false,
 }

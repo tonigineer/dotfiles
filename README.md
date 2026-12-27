@@ -43,7 +43,10 @@ warning at login.
 A host's file also holds what else differs on that machine. `X13GEN5` sets
 `print_key = false`, which leaves <kbd>Print</kbd> and <kbd>SHIFT</kbd> +
 <kbd>Print</kbd> unbound; <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>S</kbd>
-takes a screenshot of a region on every host.
+takes a screenshot of a region on every host. It also sets
+`notification_font_size = 16`, for Hyprland's notifications on its small panel,
+and `nvidia = false`, which skips the search for an Nvidia GPU and the warning
+that there is none.
 
 ## Key bindings
 

@@ -5,6 +5,7 @@
 --
 
 local notify = require("conf.notify")
+local host_profile = require("conf.host").profile()
 
 -------------------------------------------------------
 -- Configuration
@@ -104,7 +105,9 @@ end
 apply_env(wayland_env)
 apply_env(hyprland_env)
 
-if has_nvidia_gpu() then
+if host_profile.nvidia == false then
+    -- The host's profile says it has no Nvidia GPU: nothing to detect or report.
+elseif has_nvidia_gpu() then
     ensure_dir(SHADER_CACHE_DIR)
     apply_env(nvidia_env)
     hl.config(nvidia_config)

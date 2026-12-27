@@ -15,6 +15,21 @@ local defaults = {
     font_size = 8,
 }
 
+--- The host profile's `notification_font_size`, or the default. Looked up on
+--- the first notification rather than at load, because conf/host.lua requires
+--- this module.
+local font_size
+--- @return number
+local function host_font_size()
+    if not font_size then
+        -- Set before the lookup: host.profile() notifies when it finds no
+        -- profile, and would otherwise come back here without end.
+        font_size = defaults.font_size
+        font_size = require("conf.host").profile().notification_font_size or defaults.font_size
+    end
+    return font_size
+end
+
 local levels = {
     success = { icon = "ok",      color = "rgb(07ffca)", duration = 2000              },
     warning = { icon = "warning", color = "rgb(ffcc00)", duration = defaults.duration },
@@ -45,7 +60,7 @@ local function notify(level, text, opts)
         timeout = opts.duration or cfg.duration,
         icon = opts.icon or cfg.icon,
         color = opts.color or cfg.color,
-        font_size = opts.font_size or defaults.font_size,
+        font_size = opts.font_size or host_font_size(),
     })
 end
 
@@ -68,7 +83,7 @@ function M.shell(level, text)
     local cfg = levels[level] or levels.info
     local icon = hyprctl_icons[level] or hyprctl_icons.info
     -- Without `fontsize:N` hyprctl uses Hyprland's larger default.
-    local body = string.format("fontsize:%d %s", defaults.font_size, " " .. text)
+    local body = string.format("fontsize:%d %s", host_font_size(), " " .. text)
     return string.format(
         "hyprctl notify %d %d %s %s",
         icon, cfg.duration, shquote(cfg.color), shquote(body)

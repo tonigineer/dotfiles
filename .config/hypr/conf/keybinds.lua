@@ -10,6 +10,7 @@ local vanity = require("conf.vanity")
 local workspaces = require("conf.workspaces")
 local themes = require("conf.themes")
 local dvdbounce = require("conf.dvdbounce")
+local host_profile = require("conf.host").profile()
 
 -------------------------------------------------------
 -- Constants
@@ -362,10 +363,13 @@ hl.bind("CTRL + ALT + U",
 )
 
 -- Screenshots
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active -z -o " .. SCREENSHOT_DIR),
-    { desc = "Screenshot active monitor" })
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -z -o " .. SCREENSHOT_DIR),
-    { desc = "Screenshot active window" })
+-- A host leaves the key unbound with `print_key = false` in its profile.
+if host_profile.print_key ~= false then
+    hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active -z -o " .. SCREENSHOT_DIR),
+        { desc = "Screenshot active monitor" })
+    hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -z -o " .. SCREENSHOT_DIR),
+        { desc = "Screenshot active window" })
+end
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z -o " .. SCREENSHOT_DIR),
     { desc = "Screenshot region" })
 

@@ -35,6 +35,20 @@ done < <(git ls-files -z '*.sh')
 
 bash tests/run.sh || fail=1
 
+# GitHub draws a broken picture for a file the README names and the tree lacks,
+# as for a clip of scripts/record.sh that was never recorded.
+while IFS= read -r path; do
+    [ -e "$path" ] || { echo "missing in README: $path"; fail=1; }
+done < <(grep -oE '(src="|\]\()\./[^")#]+' README.md | sed -E 's/^(src="|\]\()//' | sort -u)
+
+# The recorder only warns of a GIF over its limit, so that the clip can be
+# looked at; it must not be committed that large.
+RECORD_GIF_LIMIT="$(env -u RECORD_GIF_LIMIT bash -c 'source scripts/record/settings.sh; echo "$RECORD_GIF_LIMIT"')"
+for f in assets/impressions/action-*.gif; do
+    [ -e "$f" ] || continue
+    [ "$(stat -c %s "$f")" -le $((RECORD_GIF_LIMIT * 1048576)) ] || { echo "too large: $f"; fail=1; }
+done
+
 Hyprland --verify-config 2>&1 | grep -qx 'config ok' || {
     Hyprland --verify-config
     fail=1

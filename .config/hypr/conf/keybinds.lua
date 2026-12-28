@@ -37,6 +37,33 @@ local SPAWN_PIN_TIMEOUT_MS = 30000
 -- Helpers
 -------------------------------------------------------
 
+-- Every binding's action by its key. A script that plays the desktop, such as
+-- scripts/record.sh, runs a binding through `press`: a virtual keyboard's keys
+-- (wtype) reach the windows but don't trigger Hyprland's bindings.
+local actions = {}
+
+--- @param key string
+--- @param action table|function  a dispatcher, or a function to call
+--- @param opts table
+local function bind(key, action, opts)
+    actions[key] = action
+    hl.bind(key, action, opts)
+end
+
+--- Runs what the binding on `key` runs. Raises an error for a key that has none.
+--- @param key string  as it is bound, e.g. "SUPER + P"
+local function press(key)
+    local action = actions[key]
+    if not action then
+        error("no binding on " .. key)
+    end
+    if type(action) == "function" then
+        action()
+    else
+        hl.dispatch(action)
+    end
+end
+
 --- @param bind_table table<string, table> layout name → dispatcher
 --- @return function
 local function layout_bind(bind_table)
@@ -67,9 +94,9 @@ local RESTART_SHELL = string.format(
 -- 1. Session
 -------------------------------------------------------
 
-hl.bind("SUPER + SHIFT + R", hl.dsp.reload_config(), { desc = "Reload Hyprland config" })
-hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd(RESTART_SHELL), { desc = "Restart tonish shell" })
-hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd(HOME .. "/.local/share/quickshell-lockscreen/lock.sh"),
+bind("SUPER + SHIFT + R", hl.dsp.reload_config(), { desc = "Reload Hyprland config" })
+bind("CTRL + ALT + R", hl.dsp.exec_cmd(RESTART_SHELL), { desc = "Restart tonish shell" })
+bind("CTRL + ALT + L", hl.dsp.exec_cmd(HOME .. "/.local/share/quickshell-lockscreen/lock.sh"),
     { desc = "Lock screen" })
 
 -------------------------------------------------------
@@ -138,47 +165,47 @@ local function smart_pin()
 end
 
 -- Positioning
-hl.bind("SUPER + SHIFT + C", hl.dsp.window.close(), { desc = "Close active window" })
-hl.bind("SUPER + F", function() smart_float() end, { desc = "Toggle float (sized & centered)" })
-hl.bind("SUPER + M", hl.dsp.window.fullscreen({ action = "toggle" }), { desc = "Toggle fullscreen" })
-hl.bind("CTRL + Page_Up", hl.dsp.window.fullscreen({ action = "set" }), { desc = "Set fullscreen" })
-hl.bind("SUPER + P", function() smart_pin() end, { desc = "Toggle pin (corner picture-in-picture)" })
-hl.bind("SUPER + C", hl.dsp.window.center(), { desc = "Center active window" })
+bind("SUPER + SHIFT + C", hl.dsp.window.close(), { desc = "Close active window" })
+bind("SUPER + F", function() smart_float() end, { desc = "Toggle float (sized & centered)" })
+bind("SUPER + M", hl.dsp.window.fullscreen({ action = "toggle" }), { desc = "Toggle fullscreen" })
+bind("CTRL + Page_Up", hl.dsp.window.fullscreen({ action = "set" }), { desc = "Set fullscreen" })
+bind("SUPER + P", function() smart_pin() end, { desc = "Toggle pin (corner picture-in-picture)" })
+bind("SUPER + C", hl.dsp.window.center(), { desc = "Center active window" })
 
 -- Mouse drag & resize
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, desc = "Drag window with mouse" })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, desc = "Resize window with mouse" })
+bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, desc = "Drag window with mouse" })
+bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, desc = "Resize window with mouse" })
 
 -- Directional resize
-hl.bind("SUPER + SHIFT + H", hl.dsp.window.resize({ x = -RESIZE_STEP, y = 0, relative = true }),
+bind("SUPER + SHIFT + H", hl.dsp.window.resize({ x = -RESIZE_STEP, y = 0, relative = true }),
     { desc = "Shrink window horizontally" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.window.resize({ x = RESIZE_STEP, y = 0, relative = true }),
+bind("SUPER + SHIFT + L", hl.dsp.window.resize({ x = RESIZE_STEP, y = 0, relative = true }),
     { desc = "Grow window horizontally" })
-hl.bind("SUPER + SHIFT + K", hl.dsp.window.resize({ x = 0, y = -RESIZE_STEP, relative = true }),
+bind("SUPER + SHIFT + K", hl.dsp.window.resize({ x = 0, y = -RESIZE_STEP, relative = true }),
     { desc = "Shrink window vertically" })
-hl.bind("SUPER + SHIFT + J", hl.dsp.window.resize({ x = 0, y = RESIZE_STEP, relative = true }),
+bind("SUPER + SHIFT + J", hl.dsp.window.resize({ x = 0, y = RESIZE_STEP, relative = true }),
     { desc = "Grow window vertically" })
 
 -------------------------------------------------------
 -- 3. Navigation (layout-aware)
 -------------------------------------------------------
 
-hl.bind("SUPER + H", layout_bind({
+bind("SUPER + H", layout_bind({
     master    = hl.dsp.focus({ direction = "left" }),
     dwindle   = hl.dsp.focus({ direction = "left" }),
     scrolling = hl.dsp.layout("focus l"),
 }), { desc = "Focus window left" })
-hl.bind("SUPER + L", layout_bind({
+bind("SUPER + L", layout_bind({
     master    = hl.dsp.focus({ direction = "right" }),
     dwindle   = hl.dsp.focus({ direction = "right" }),
     scrolling = hl.dsp.layout("focus r"),
 }), { desc = "Focus window right" })
-hl.bind("SUPER + K", layout_bind({
+bind("SUPER + K", layout_bind({
     master    = hl.dsp.focus({ direction = "up" }),
     dwindle   = hl.dsp.focus({ direction = "up" }),
     scrolling = hl.dsp.layout("focus u"),
 }), { desc = "Focus window up" })
-hl.bind("SUPER + J", layout_bind({
+bind("SUPER + J", layout_bind({
     master    = hl.dsp.focus({ direction = "down" }),
     dwindle   = hl.dsp.focus({ direction = "down" }),
     scrolling = hl.dsp.layout("focus d"),
@@ -204,20 +231,20 @@ local function change_layout()
 end
 
 for i = 1, 5 do
-    hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }), { desc = "Switch to workspace " .. i })
-    hl.bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = true }),
+    bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }), { desc = "Switch to workspace " .. i })
+    bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = true }),
         { desc = "Move window to workspace " .. i .. " and follow" })
 end
-hl.bind("SUPER + S", function() change_layout() end, { desc = "Toggle master/scrolling layout" })
-hl.bind("SUPER + grave", hl.dsp.workspace.toggle_special("communication"),
+bind("SUPER + S", function() change_layout() end, { desc = "Toggle master/scrolling layout" })
+bind("SUPER + grave", hl.dsp.workspace.toggle_special("communication"),
     { desc = "Toggle communication scratchpad" })
-hl.bind("SUPER + SHIFT + grave", hl.dsp.window.move({ workspace = "special:communication", follow = false }),
+bind("SUPER + SHIFT + grave", hl.dsp.window.move({ workspace = "special:communication", follow = false }),
     { desc = "Move window to communication scratchpad" })
-hl.bind("SUPER + space", hl.dsp.workspace.toggle_special("scratchpad"), { desc = "Toggle scratchpad" })
-hl.bind("SUPER + SHIFT + space", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }),
+bind("SUPER + space", hl.dsp.workspace.toggle_special("scratchpad"), { desc = "Toggle scratchpad" })
+bind("SUPER + SHIFT + space", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }),
     { desc = "Move window to scratchpad" })
 
-hl.bind("ALT + TAB", function()
+bind("ALT + TAB", function()
     local monitors = hl.get_monitors()
     if not monitors or #monitors < 2 then return end
     hl.dispatch(hl.dsp.workspace.swap_monitors({
@@ -226,7 +253,7 @@ hl.bind("ALT + TAB", function()
     }))
 end, { desc = "Swap workspaces between monitors" })
 
-hl.bind("ALT + SHIFT + TAB", function()
+bind("ALT + SHIFT + TAB", function()
     local monitors = hl.get_monitors()
     if not monitors or #monitors < 2 then return end
     for _, m in ipairs(monitors) do
@@ -242,12 +269,12 @@ end, { desc = "Move active workspace to other monitor" })
 -- 5. Launchers
 -------------------------------------------------------
 
-hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty"), { desc = "Launch terminal (kitty)" })
-hl.bind("SUPER + E", hl.dsp.exec_cmd("luciole ~"), { desc = "Launch file manager (luciole)" })
-hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("kitty -e yazi ~"), { desc = "Launch file manager (yazi)" })
-hl.bind("SUPER + SHIFT + W", function() require("conf.wallpaper").open() end,
+bind("SUPER + RETURN", hl.dsp.exec_cmd("kitty"), { desc = "Launch terminal (kitty)" })
+bind("SUPER + E", hl.dsp.exec_cmd("luciole ~"), { desc = "Launch file manager (luciole)" })
+bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("kitty -e yazi ~"), { desc = "Launch file manager (yazi)" })
+bind("SUPER + SHIFT + W", function() require("conf.wallpaper").open() end,
     { desc = "Launch wallpaper tool (skwd-wall-v2), wallpaper-only view" })
-hl.bind("SUPER + D", function() require("conf.wallpaper").toggle_desktop() end,
+bind("SUPER + D", function() require("conf.wallpaper").toggle_desktop() end,
     { desc = "Toggle bare desktop (hide / bring back all windows)" })
 
 -------------------------------------------------------
@@ -316,17 +343,17 @@ local tv_channels = {
 }
 
 for _, ch in ipairs(tv_channels) do
-    hl.bind(ch.key, function()
+    bind(ch.key, function()
         notify.success("Streaming " .. ch.name)
         spawn_and_pin("mpv " .. ch.url, { class = "mpv" })
     end, { desc = "Stream " .. ch.name .. " live TV" })
 end
 
-hl.bind("CTRL + ALT + Y", function()
+bind("CTRL + ALT + Y", function()
     youtube_to_mpv()
 end, { desc = "Cast Firefox video to mpv" })
 
-hl.bind("CTRL + ALT + N", function()
+bind("CTRL + ALT + N", function()
     notify.info("Opening Jellyfin")
     spawn_and_pin(
         "brave --ozone-platform=wayland --app=https://media.vulture-wrasse.ts.net",
@@ -334,7 +361,7 @@ hl.bind("CTRL + ALT + N", function()
     )
 end, { desc = "Open Jellyfin in a pinned window" })
 
-hl.bind("mouse:274", function()
+bind("mouse:274", function()
     local w = hl.get_active_window()
     if not w then return end
     if w.pinned then
@@ -350,7 +377,7 @@ end, {
 -- 7. Tools
 -------------------------------------------------------
 
-hl.bind("CTRL + ALT + U",
+bind("CTRL + ALT + U",
     function()
         local update_script = table.concat({
             "paru -Syu",
@@ -367,35 +394,35 @@ hl.bind("CTRL + ALT + U",
 -- `print_key = false` leaves the Print key unbound, and one without the field
 -- keeps it.
 if host_profile.print_key ~= false then
-    hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active -z -o " .. SCREENSHOT_DIR),
+    bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active -z -o " .. SCREENSHOT_DIR),
         { desc = "Screenshot active monitor" })
-    hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -z -o " .. SCREENSHOT_DIR),
+    bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -z -o " .. SCREENSHOT_DIR),
         { desc = "Screenshot active window" })
 end
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z -o " .. SCREENSHOT_DIR),
+bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z -o " .. SCREENSHOT_DIR),
     { desc = "Screenshot region" })
 
-hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"), { desc = "Pick color to clipboard" })
+bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"), { desc = "Pick color to clipboard" })
 
-hl.bind("SUPER + SHIFT + Z", function()
+bind("SUPER + SHIFT + Z", function()
     hl.dispatch(hl.dsp.submap("reset"))
     hl.exec_cmd("hypr-zoom -duration=250 -steps=150 -easing=OutBack -easingOut=InBack -interp=Linear")
 end, { desc = "Toggle animated screen zoom" })
 
 -- Scroll zoom
-hl.bind("SUPER + mouse_up", function()
+bind("SUPER + mouse_up", function()
     local current = hl.get_config("cursor:zoom_factor")
     hl.config({ cursor = { zoom_factor = current * ZOOM_IN } })
 end, { desc = "Zoom screen in" })
-hl.bind("SUPER + mouse_down", function()
+bind("SUPER + mouse_down", function()
     local current = hl.get_config("cursor:zoom_factor")
     hl.config({ cursor = { zoom_factor = math.max(current * ZOOM_OUT, 1.0) } })
 end, { desc = "Zoom screen out" })
-hl.bind("SUPER + mouse:274", function()
+bind("SUPER + mouse:274", function()
     hl.config({ cursor = { zoom_factor = 1.0 } })
 end, { desc = "Reset screen zoom" })
 
-hl.bind("CTRL + ALT + M", hl.dsp.exec_cmd(
+bind("CTRL + ALT + M", hl.dsp.exec_cmd(
     "pkill cmatrix || kitty +kitten panel --edge=background -o font_size=12 cmatrix -a -b -u 2 -r"
 ), { desc = "Toggle cmatrix background" })
 
@@ -456,32 +483,32 @@ local function blank_screens()
     end, { timeout = BLANK_DELAY_MS, type = "oneshot" })
 end
 
-hl.bind("SUPER + F2", function() hyprland_logging() end, { desc = "Tail Hyprland Lua log" })
-hl.bind("SUPER + F3", function() dvdbounce.toggle() end, { desc = "Toggle DVD bounce" })
-hl.bind("SUPER + F4", function() themes.toggle_cursor() end, { desc = "Toggle cursor theme" })
-hl.bind("SUPER + F5", function() workspaces.toggle_chinese_names() end, { desc = "Toggle Chinese workspace names" })
-hl.bind("SUPER + F6", function() vanity.toggle_profile() end, { desc = "Toggle elegant profile (glass look)" })
-hl.bind("SUPER + F8", function() toggle_secondary_monitors() end, { desc = "Toggle secondary monitors" })
-hl.bind("SUPER + SHIFT + F8", function() blank_screens() end, { desc = "Blank all screens until input" })
+bind("SUPER + F2", function() hyprland_logging() end, { desc = "Tail Hyprland Lua log" })
+bind("SUPER + F3", function() dvdbounce.toggle() end, { desc = "Toggle DVD bounce" })
+bind("SUPER + F4", function() themes.toggle_cursor() end, { desc = "Toggle cursor theme" })
+bind("SUPER + F5", function() workspaces.toggle_chinese_names() end, { desc = "Toggle Chinese workspace names" })
+bind("SUPER + F6", function() vanity.toggle_profile() end, { desc = "Toggle elegant profile (glass look)" })
+bind("SUPER + F8", function() toggle_secondary_monitors() end, { desc = "Toggle secondary monitors" })
+bind("SUPER + SHIFT + F8", function() blank_screens() end, { desc = "Blank all screens until input" })
 
 -------------------------------------------------------
 -- 9. Hardware keys
 -------------------------------------------------------
 
 -- Audio transport
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, desc = "Play / pause media" })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, desc = "Play / pause media" })
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, desc = "Next track" })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, desc = "Previous track" })
+bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, desc = "Play / pause media" })
+bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, desc = "Play / pause media" })
+bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, desc = "Next track" })
+bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, desc = "Previous track" })
 
 -- Volume
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+"),
+bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+"),
     { locked = true, repeating = true, desc = "Raise volume" })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%-"),
+bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%-"),
     { locked = true, repeating = true, desc = "Lower volume" })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
     { locked = true, desc = "Mute output" })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
     { locked = true, desc = "Mute microphone" })
 
 -------------------------------------------------------
@@ -529,6 +556,8 @@ local shell_binds = {
 
 for _, b in ipairs(shell_binds) do
     if b.key and b.tonish then
-        hl.bind(b.key, tonish(b.tonish), { desc = b.desc, locked = b.locked, repeating = b.repeating })
+        bind(b.key, tonish(b.tonish), { desc = b.desc, locked = b.locked, repeating = b.repeating })
     end
 end
+
+return { press = press }

@@ -23,8 +23,9 @@ Hyprland's config is the one with layers of its own: `.config/hypr/hyprland.lua`
 
 ## Recipes
 
-- **A key binding:** one `hl.bind(key, dispatcher, { desc = … })` in `.config/hypr/conf/keybinds.lua`, in its numbered section ("5. Launchers" for an app, "9. Hardware keys" and so on). A binding that sends a message to tonish goes in the `shell_binds` table of "10. Shell (tonish)" instead. If the README's **Key bindings** list names the key, it changes too. Copy: `SUPER + RETURN` for an app, `SUPER + R` in `shell_binds` for tonish.
+- **A key binding:** one `bind(key, dispatcher, { desc = … })` in `.config/hypr/conf/keybinds.lua`, in its numbered section ("5. Launchers" for an app, "9. Hardware keys" and so on). A binding that sends a message to tonish goes in the `shell_binds` table of "10. Shell (tonish)" instead. If the README's **Key bindings** list names the key, it changes too. Copy: `SUPER + RETURN` for an app, `SUPER + R` in `shell_binds` for tonish.
 - **A host:** `.config/hypr/conf/hosts/<HOSTNAME>.lua` for its monitors, `.config/skwd-wall-v2/config.<HOSTNAME>.json` for its wallpaper picker, and a line in the README's **Multiple machines**. Copy: `X13GEN5`.
+- **A clip:** `scripts/record/clips/<n>-<name>.sh`, only the verbs of `scripts/record/lib.sh` and pauses, a cell in the README's **In action** table for its `assets/impressions/action-<name>.gif`, and a row in `docs/recording.md`. Keys are named as `conf/keybinds.lua` binds them, and nothing private is shown. Copy: `1-windows`.
 - **A file a program writes at run time** (tonish, yazi's `ya pkg`): a line in `.gitignore` under the comment naming that program.
 
 ## Twins
@@ -55,7 +56,7 @@ Hyprland's config is the one with layers of its own: `.config/hypr/hyprland.lua`
 
 ## Docs
 
-`README.md`, the overview with the components, the hosts and the main key bindings, checked against `.config/hypr/conf/`. `docs/archlinux-installation.md` and `docs/archlinux-post-install.md`, the install notes, whose commands must be copyable as shown. Names as their owners spell them: Hyprland, tonish, skwd-wall, yazi, kitty, Zed, Zen, Luciole.
+`README.md`, the overview with the components, the hosts and the main key bindings, checked against `.config/hypr/conf/`. `docs/archlinux-installation.md` and `docs/archlinux-post-install.md`, the install notes, whose commands must be copyable as shown. `docs/recording.md`, how to run `scripts/record.sh`, its settings and how to add a clip, checked against `scripts/record/`. Names as their owners spell them: Hyprland, tonish, skwd-wall, yazi, kitty, Zed, Zen, Luciole.
 
 ## Release
 
